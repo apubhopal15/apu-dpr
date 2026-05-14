@@ -1,46 +1,39 @@
-# APU DPR Live Project
+# APU DPR Repository
 
-Live source snapshot for the APU DPR dashboard, Telegram bot, work tracker, AI assistants, and supporting web tools running on the Oracle server.
+This repository is organized into two clear areas:
 
-## Live PM2 Processes
+## `live-running/`
 
-The production server currently runs from `/home/ubuntu/apu-dpr`:
+Production source snapshot from the running Oracle server app at `/home/ubuntu/apu-dpr`.
 
-```bash
-pm2 describe apu-server
-pm2 describe apu-telegram
-```
+Use this folder for real project work:
 
-`apu-telegram` runs:
+- `main.py`
+- `telegram_bot.py`
+- `ecosystem.config.js`
+- dashboard HTML files
+- work tracker files
+- backend helpers
+- `.env.example`
 
-```bash
-/home/ubuntu/apu-dpr/venv/bin/python telegram_bot.py
-```
+## `garbage/`
 
-`apu-server` runs:
+Old or legacy code kept only for reference, not for active production changes.
 
-```bash
-/home/ubuntu/apu-dpr/venv/bin/uvicorn main:app --host 0.0.0.0 --port 3000
-```
+Current archive:
 
-## Setup
+- `garbage/legacy-node-dpr-bot/`
 
-```bash
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-```
+## Safety
 
-Fill `.env` with real values on the server only. Do not commit `.env`, runtime data, generated DPR files, databases, caches, or service-account JSON.
+Secrets and runtime data are not committed:
 
-## Start
+- `.env`
+- server data folders
+- databases
+- logs
+- generated DPR files
+- cache folders
+- virtual environments
 
-```bash
-pm2 start ecosystem.config.js
-pm2 restart all
-```
-
-## Notes
-
-Runtime folders such as `data/`, `downloads/`, `final-dpr/`, `.wwebjs_cache/`, `venv/`, and logs are intentionally ignored. Keep production secrets in `.env`.
+For active development, open `live-running/`.
