@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APU DPR — SPICL Bhopal</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2128;--border:#30363d;
+  --accent:#f0a500;--accent2:#ffb830;--text:#e6edf3;--muted:#8b949e;
+  --green:#3fb950;--red:#f85149;--blue:#58a6ff;--yellow:#e3b341;
+  --purple:#bc8cff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;min-height:100vh;}
+
+/* NAV */
+nav{background:var(--surface);border-bottom:2px solid var(--accent);padding:0 16px;display:flex;align-items:center;gap:4px;height:52px;position:sticky;top:0;z-index:100;flex-wrap:wrap;}
+.logo{font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:15px;color:var(--accent);margin-right:10px;letter-spacing:1px;}
+.logo span{color:var(--muted);font-weight:400;font-size:11px;margin-left:4px;}
+.tab{padding:5px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:11px;color:var(--muted);border:none;background:none;transition:all 0.15s;}
+.tab:hover{color:var(--text);background:#ffffff08;}
+.tab.active{color:#000;background:var(--accent);}
+
+/* PAGES */
+.page{display:none;padding:16px;max-width:1200px;margin:0 auto;}
+.page.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+.card-header{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+
+/* FORMS */
+input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 10px;font-family:inherit;font-size:13px;outline:none;width:100%;transition:border 0.15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #f0a50020;}
+label{display:block;font-size:10px;font-weight:600;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;}
+
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:9px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-bottom:9px;}
+.g5{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:7px;margin-bottom:9px;align-items:end;}
+.g5r{display:grid;grid-template-columns:1fr auto;gap:7px;margin-bottom:9px;align-items:end;}
+.g6{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr auto;gap:7px;margin-bottom:9px;align-items:end;}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:12px;transition:all 0.15s;display:inline-flex;align-items:center;gap:4px;}
+.btn:active{transform:scale(0.97);}
+.bp{background:var(--accent);color:#000;} .bp:hover{background:var(--accent2);}
+.bd{background:#f8514915;color:var(--red);border:1px solid #f8514930;} .bd:hover{background:#f8514930;}
+.be{background:#58a6ff15;color:var(--blue);border:1px solid #58a6ff30;} .be:hover{background:#58a6ff25;}
+.bg{background:#3fb95015;color:var(--green);border:1px solid #3fb95030;} .bg:hover{background:#3fb95025;}
+.bdr{background:#bc8cff15;color:var(--purple);border:1px solid #bc8cff30;}
+.bs{padding:4px 9px;font-size:11px;}
+.bfull{width:100%;margin-top:8px;justify-content:center;}
+
+/* TABLES */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:7px 9px;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);border-bottom:1px solid var(--border);background:#ffffff04;letter-spacing:1px;}
+td{padding:8px 9px;border-bottom:1px solid #ffffff06;vertical-align:middle;}
+tr:hover td{background:#ffffff03;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;}
+.bw{background:#3fb95020;color:var(--green);}
+.bpl{background:#58a6ff20;color:var(--blue);}
+.bm{background:#e3b34120;color:var(--yellow);}
+.brq{background:#f8514920;color:var(--red);}
+.brk{background:#8b949e20;color:var(--muted);}
+.bboq{background:#f0a50020;color:var(--accent);}
+.bpur{background:#bc8cff20;color:var(--purple);}
+
+/* SECTION TABS */
+.stabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.stab{padding:5px 13px;border-radius:20px;cursor:pointer;font-size:11px;font-weight:600;border:1px solid var(--border);background:none;color:var(--muted);transition:all 0.15s;display:flex;align-items:center;gap:4px;}
+.stab:hover{border-color:var(--accent);color:var(--text);}
+.stab.active{color:#000;background:var(--accent);border-color:var(--accent);}
+.stab .cnt{background:#00000030;border-radius:10px;padding:1px 5px;font-size:9px;}
+.stab.active .cnt{background:#00000030;}
+
+/* PROGRESS BAR */
+.pw{background:#ffffff10;border-radius:4px;height:6px;overflow:hidden;min-width:80px;}
+.pb{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),#e05c00);transition:width 0.3s;}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;background:var(--green);color:#000;padding:10px 18px;border-radius:8px;font-weight:600;font-size:12px;opacity:0;transform:translateY(8px);transition:all 0.25s;z-index:999;pointer-events:none;box-shadow:0 4px 16px #00000060;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.err{background:var(--red);color:#fff;}
+#toast.info{background:var(--blue);color:#fff;}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:#000000bb;z-index:200;align-items:center;justify-content:center;}
+.mo.show{display:flex;}
+.md{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;width:94%;max-width:480px;box-shadow:0 8px 40px #00000080;}
+.md h3{font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:11px;letter-spacing:2px;margin-bottom:14px;}
+.mdb{display:flex;gap:7px;margin-top:14px;justify-content:flex-end;}
+
+/* DPR TOP BAR */
+.dpr-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;}
+.dpr-date-big{font-family:'IBM Plex Mono',monospace;font-size:22px;font-weight:700;color:var(--accent);}
+.dpr-badge{padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;background:#3fb95020;color:var(--green);border:1px solid #3fb95040;font-family:'IBM Plex Mono',monospace;}
+.dpr-actions{display:flex;gap:7px;margin-left:auto;flex-wrap:wrap;}
+
+/* SIDEBAR DATES */
+.sidebar-wrap{display:grid;grid-template-columns:180px 1fr;gap:14px;}
+.sidebar{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;height:fit-content;position:sticky;top:70px;}
+.sidebar-title{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:8px;}
+.date-item{padding:7px 10px;border-radius:6px;cursor:pointer;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);transition:all 0.15s;margin-bottom:3px;}
+.date-item:hover{background:#ffffff08;color:var(--text);}
+.date-item.active{background:#f0a50015;color:var(--accent);border-left:3px solid var(--accent);}
+.date-item .di-cnt{font-size:10px;color:var(--muted);}
+
+/* MISC */
+.empty{color:var(--muted);font-style:italic;padding:20px;text-align:center;font-size:13px;}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.sumbox{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 16px;min-width:90px;}
+.sumlabel{font-size:10px;color:var(--muted);margin-bottom:3px;}
+.sumval{font-size:22px;font-weight:700;color:var(--accent);font-family:'IBM Plex Mono',monospace;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.auto-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700;background:#3fb95015;color:var(--green);border:1px solid #3fb95030;font-family:'IBM Plex Mono',monospace;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+.permit-open{color:var(--green);font-weight:600;}
+.permit-closed{color:var(--muted);}
+.permit-suspended{color:var(--yellow);font-weight:600;}
+details summary{cursor:pointer;color:var(--muted);font-size:11px;padding:4px 0;}
+details summary:hover{color:var(--text);}
+
+/* REMARKS — special styling */
+.remarks-form{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;}
+.remarks-item{padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg);}
+.remarks-text{font-size:13px;line-height:1.5;margin-bottom:4px;}
+.remarks-meta{font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+
+/* DRIVE STATUS */
+.drive-status{padding:8px 12px;border-radius:6px;font-size:11px;font-family:'IBM Plex Mono',monospace;border:1px solid;}
+.drive-ok{background:#3fb95015;color:var(--green);border-color:#3fb95040;}
+.drive-err{background:#f8514915;color:var(--red);border-color:#f8514940;}
+.drive-pending{background:#e3b34115;color:var(--yellow);border-color:#e3b34140;}
+
+@media(max-width:768px){
+  .sidebar-wrap{grid-template-columns:1fr;}
+  .sidebar{position:static;display:flex;gap:6px;flex-wrap:wrap;padding:8px;}
+  .g4,.g5,.g6{grid-template-columns:1fr;}
+  .g5r{grid-template-columns:1fr;}
+  .dpr-actions{margin-left:0;width:100%;}
+  .g3{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">APU DPR <span>SPCL · Bhopal</span></div>
+  <button class="tab active" onclick="showPage('dpr',this)">📋 DPR Entries</button>
+  <button class="tab" onclick="showPage('boq',this)">📦 BOQ Master</button>
+  <button class="tab" onclick="showPage('progress',this)">📊 BOQ Progress</button>
+  <button class="tab" onclick="showPage('manpower',this)">👷 Manpower</button>
+  <button class="tab" onclick="showPage('permits',this)">📝 Work Permits</button>
+  <button class="tab" onclick="showPage('photos',this)">📷 Photos</button>
+</nav>
+
+<div id="toast"></div>
+
+<!-- EDIT MODAL -->
+<div class="mo" id="editModal">
+  <div class="md">
+    <h3>✏️ EDIT ENTRY</h3>
+    <div style="margin-bottom:9px"><label>Description / Particulars</label>
+      <textarea id="eDesc" rows="3" style="resize:vertical;min-height:60px;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:7px 10px;font-family:inherit;font-size:13px;outline:none;width:100%;"></textarea>
+    </div>
+    <div class="g2" id="eUnitQtyRow">
+      <div><label>Unit</label><input id="eUnit"></div>
+      <div><label>Qty</label><input id="eQty" type="number"></div>
+    </div>
+    <div class="mdb">
+      <button class="btn bd" onclick="closeModal()">Cancel</button>
+      <button class="btn bp" onclick="saveEdit()">✅ Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- N8N CONFIG MODAL -->
+<div class="mo" id="configModal">
+  <div class="md">
+    <h3>⚙️ CONFIGURE N8N WEBHOOK</h3>
+    <p style="color:var(--muted);font-size:12px;margin-bottom:12px;">n8n webhook URL daalo jo Google Drive mein DOCX upload karega.</p>
+    <div style="margin-bottom:9px"><label>n8n Webhook URL</label>
+      <input id="cfgWebhook" placeholder="https://your-n8n.com/webhook/dpr-drive-upload">
+    </div>
+    <div style="margin-bottom:9px"><label>Google Drive Folder ID (optional)</label>
+      <input id="cfgFolder" placeholder="1JCccTIFbDbGsOPzDT-ImUJW7DK-tfQtj">
+    </div>
+    <div style="margin-bottom:9px"><label>DPR Officer Name</label>
+      <input id="cfgName" placeholder="Madan Mohan Tiwari">
+    </div>
+    <div style="margin-bottom:9px"><label>Area / Block</label>
+      <input id="cfgArea" placeholder="CSS / OWC / UGT / 2C">
+    </div>
+    <div class="mdb">
+      <button class="btn bd" onclick="closeConfigModal()">Cancel</button>
+      <button class="btn bp" onclick="saveConfig()">💾 Save Config</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: DPR
+═══════════════════════════════════════════ -->
+<div class="page active" id="page-dpr">
+  <div class="dpr-bar">
+    <div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:2px;font-family:'IBM Plex Mono',monospace;">VIEWING DPR</div>
+      <div class="dpr-date-big" id="dprDateDisplay">—</div>
+    </div>
+    <span class="auto-badge" id="autoRefreshBadge">⟳ Auto-refresh ON</span>
+    <input type="date" id="dprDate" onchange="onDateChange()" style="width:155px;font-family:'IBM Plex Mono',monospace;">
+    <div class="dpr-actions">
+      <button class="btn bg" onclick="sendToDrive()">☁️ Send to Drive</button>
+      <button class="btn be" onclick="downloadDOCX()">⬇ Download DOCX</button>
+      <button class="btn bd" onclick="clearDay()">🗑️ Clear</button>
+      <button class="btn bdr" onclick="openConfigModal()">⚙️ Setup</button>
+    </div>
+  </div>
+
+  <div class="sidebar-wrap">
+    <!-- LEFT: Date sidebar -->
+    <div>
+      <div class="sidebar">
+        <div class="sidebar-title">📅 DPR DATES</div>
+        <div id="dateSidebar"><div style="color:var(--muted);font-size:11px;">Loading...</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Main content -->
+    <div>
+      <div class="stabs" id="stabs">
+        <button class="stab active" onclick="showSec('work',this)">✅ Today's Work <span class="cnt" id="cnt-work">0</span></button>
+        <button class="stab" onclick="showSec('planning',this)">📅 Tomorrow's Plan <span class="cnt" id="cnt-planning">0</span></button>
+        <button class="stab" onclick="showSec('matrecv',this)">📦 Mat. Received <span class="cnt" id="cnt-matrecv">0</span></button>
+        <button class="stab" onclick="showSec('matreq',this)">🔧 Mat. Required <span class="cnt" id="cnt-matreq">0</span></button>
+        <button class="stab" onclick="showSec('remarks',this)">💬 Remarks <span class="cnt" id="cnt-remarks">0</span></button>
+      </div>
+
+      <!-- ADD FORM -->
+      <div class="card" id="addFormCard">
+        <div class="card-header" id="formTitle">➕ ADD — TODAY'S WORK DONE</div>
+
+        <!-- Normal form (work/planning/matrecv/matreq) -->
+        <div id="normalForm">
+          <div class="g5">
+            <div><label>Description / Particulars</label><input id="newDesc" placeholder="e.g. CSS Block — 32mm HDPE Pipe laying"></div>
+            <div><label>Unit</label><input id="newUnit" placeholder="MTR"></div>
+            <div><label>Qty</label><input id="newQty" type="number" placeholder="150"></div>
+            <div><label>Location / Area</label><input id="newLoc" placeholder="CSS Block, UGT Area"></div>
+            <div><button class="btn bp" style="width:100%;justify-content:center;" onclick="addEntry()">Add</button></div>
+          </div>
+          <details>
+            <summary>📋 Bulk Add (paste multiple lines)</summary>
+            <div style="margin-top:8px;">
+              <textarea id="bulkText" rows="4" style="font-family:'IBM Plex Mono',monospace;font-size:12px;" placeholder="Format: Description | Unit | Qty&#10;CSS Block HDPE Pipe | MTR | 150&#10;UGT conduit pulling | MTR | 80"></textarea>
+              <button class="btn bp bfull" onclick="bulkAdd()">⬆ Bulk Add</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- Remarks form (only text, no unit/qty) -->
+        <div id="remarksForm" style="display:none;">
+          <div class="remarks-form">
+            <div style="margin-bottom:9px;">
+              <label>Remark / Dependency / Issue</label>
+              <textarea id="remarkText" rows="3" placeholder="e.g. Material delivery delayed from vendor. GI Pipe 200mm not received yet.&#10;e.g. Crane required for cable pulling at UGT area tomorrow." style="resize:vertical;min-height:70px;"></textarea>
+            </div>
+            <div class="g2" style="margin-bottom:0;">
+              <div>
+                <label>Category (optional)</label>
+                <select id="remarkCat">
+                  <option value="">General</option>
+                  <option value="Material">Material Issue</option>
+                  <option value="Manpower">Manpower Issue</option>
+                  <option value="Equipment">Equipment / Crane</option>
+                  <option value="Design">Design / Drawing</option>
+                  <option value="Safety">Safety Concern</option>
+                  <option value="Client">Client / PMC Dependency</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:flex-end;">
+                <button class="btn bp bfull" onclick="addRemark()">➕ Add Remark</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIST TABLE -->
+      <div class="card">
+        <div class="card-header" id="tableTitle">📋 TODAY'S WORK DONE</div>
+        <div id="secTable"><div class="empty">Select a date to view entries.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: BOQ MASTER
+═══════════════════════════════════════════ -->
+<div class="page" id="page-boq">
+  <div class="card">
+    <div class="card-header">➕ Add / Edit BOQ Item</div>
+    <div class="g4">
+      <div><label>BOQ No</label><input id="boqNo" placeholder="B001"></div>
+      <div><label>Description</label><input id="boqDesc" placeholder="32mm HDPE Pipe"></div>
+      <div><label>Unit</label><input id="boqUnit" placeholder="MTR"></div>
+      <div><label>Total Qty</label><input id="boqQty" type="number" placeholder="500"></div>
+    </div>
+    <button class="btn bp bfull" onclick="saveBOQ()">💾 Save BOQ Item</button>
+  </div>
+  <div class="card">
+    <div class="card-header">📂 Bulk Upload BOQ</div>
+    <div style="color:var(--muted);font-size:11px;margin-bottom:8px;">Format: BOQ No | Description | Unit | Qty &nbsp; (separator: | or , or Tab)</div>
+    <textarea id="boqBulkText" rows="5" style="font-family:'IBM Plex Mono',monospace;font-size:12px;" placeholder="B001 | 32mm HDPE Pipe | MTR | 500&#10;B002 | 63mm HDPE Pipe | MTR | 300&#10;B003 | Conduit 25mm | MTR | 1000"></textarea>
+    <button class="btn bp bfull" onclick="bulkBOQ()">⬆ Upload BOQ List</button>
+  </div>
+  <div class="card">
+    <div class="card-header">📦 BOQ Master List</div>
+    <div class="tbl-wrap" id="boqTable"><div class="empty">No BOQ items yet.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: BOQ PROGRESS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-progress">
+  <div class="card">
+    <div class="card-header">➕ Add BOQ Progress</div>
+    <div class="g4">
+      <div><label>Date</label><input type="date" id="progDate"></div>
+      <div><label>Block</label>
+        <select id="progBlock"><option>CSS</option><option>UGT</option><option>OWC</option><option>ABC</option><option>2C</option><option>GENERAL</option></select>
+      </div>
+      <div><label>BOQ No</label><input id="progBOQ" list="boqSug" placeholder="B001"><datalist id="boqSug"></datalist></div>
+      <div><label>Qty Done</label><input id="progQty" type="number" placeholder="50"></div>
+    </div>
+    <button class="btn bp bfull" onclick="addProgress()">✅ Add Progress</button>
+  </div>
+  <div class="card">
+    <div class="card-header">📊 BOQ Progress Summary</div>
+    <div class="tbl-wrap" id="progressTable"><div class="empty">No progress data yet.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: MANPOWER
+═══════════════════════════════════════════ -->
+<div class="page" id="page-manpower">
+  <div class="card">
+    <div class="card-header">📅 Select Date</div>
+    <input type="date" id="mpDate" onchange="loadManpower()" style="width:165px;">
+  </div>
+  <div class="card">
+    <div class="card-header">➕ Add Manpower</div>
+    <div class="g6">
+      <div><label>Vendor / Agency</label><input id="mpVendor" placeholder="M/s ABC Contractors"></div>
+      <div><label>Supervisor</label><input id="mpSup" type="number" placeholder="2"></div>
+      <div><label>Skilled</label><input id="mpSkilled" type="number" placeholder="10"></div>
+      <div><label>Unskilled</label><input id="mpUnskilled" type="number" placeholder="5"></div>
+      <div><label>Total</label><input id="mpTotal" type="number" readonly style="color:var(--accent);font-weight:700;"></div>
+      <div><button class="btn bp" style="width:100%;justify-content:center;" onclick="addManpower()">Add</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">👷 Manpower Summary</div>
+    <div id="mpSummary"></div>
+    <div class="tbl-wrap" id="mpTable"><div class="empty">No manpower data.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: WORK PERMITS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-permits">
+  <div class="card">
+    <div class="card-header">📅 Select Date</div>
+    <input type="date" id="pmDate" onchange="loadPermits()" style="width:165px;">
+  </div>
+  <div class="card">
+    <div class="card-header">➕ Add Work Permit</div>
+    <div class="g4">
+      <div><label>Permit Type</label>
+        <select id="pmType">
+          <option value="General">General Work Permit</option>
+          <option value="Hot Work">Hot Work Permit</option>
+          <option value="Lifting">Lifting Permit</option>
+          <option value="Height Work">Height Work Permit</option>
+          <option value="Confined Space">Confined Space Permit</option>
+          <option value="Electrical">Electrical Isolation Permit</option>
+          <option value="Excavation">Excavation Permit</option>
+        </select>
+      </div>
+      <div><label>Location / Area</label><input id="pmLocation" placeholder="CSS Block — Floor 3"></div>
+      <div><label>Permit No</label><input id="pmNumber" placeholder="PTW-2026-001"></div>
+      <div><label>Issued By</label><input id="pmIssuer" placeholder="Safety Officer"></div>
+    </div>
+    <div class="g2" style="margin-top:8px;">
+      <div><label>Status</label>
+        <select id="pmStatus"><option value="Open">Open</option><option value="Closed">Closed</option><option value="Suspended">Suspended</option></select>
+      </div>
+      <div style="display:flex;align-items:flex-end;"><button class="btn bp bfull" onclick="addPermit()">Add Permit</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">📝 Work Permits List</div>
+    <div class="tbl-wrap" id="pmTable"><div class="empty">No permits for this date.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: PHOTOS
+═══════════════════════════════════════════ -->
+<div class="page" id="page-photos">
+  <div class="card">
+    <div class="card-header">📷 Photo Log</div>
+    <input type="date" id="photoDate" onchange="loadPhotos()" style="width:165px;margin-bottom:12px;">
+    <div id="photoGrid"><div class="empty">Select a date.</div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ── CONFIG ──────────────────────────────────
+var CFG = {
+  webhookUrl: localStorage.getItem('n8n_webhook') || '',
+  folderId: localStorage.getItem('drive_folder') || '1JCccTIFbDbGsOPzDT-ImUJW7DK-tfQtj',
+  officerName: localStorage.getItem('officer_name') || 'Madan Mohan Tiwari',
+  area: localStorage.getItem('dpr_area') || 'CSS / OWC / UGT / 2C'
+};
+
+// ── STATE ───────────────────────────────────
+var CS = 'work', editMeta = null, allE = {}, autoTimer = null;
+
+var SL = {
+  work: "TODAY'S WORK DONE",
+  planning: "PLANNING OF TOMORROW'S",
+  matrecv: "MATERIAL RECEIVED",
+  matreq: "MATERIAL REQUIRED",
+  remarks: "ADDITIONAL REMARK / DEPENDENCY IF ANY"
+};
+
+var BC = {work:'bw', planning:'bpl', matrecv:'bm', matreq:'brq', remarks:'bpur'};
+
+// ── INIT ────────────────────────────────────
+(function(){
+  var t = new Date().toISOString().split('T')[0];
+  ['dprDate','progDate','mpDate','pmDate','photoDate'].forEach(function(id){
+    var el = document.getElementById(id); if(el) el.value = t;
+  });
+  updateDateDisplay(t);
+  loadAllSections();
+  loadBOQ();
+  loadDateSidebar();
+  startAutoRefresh();
+  ['mpSkilled','mpUnskilled','mpSup'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', calcTotal);
+  });
+})();
+
+function updateDateDisplay(d){
+  if(!d) return;
+  var parts = d.split('-');
+  var dt = new Date(parts[0], parts[1]-1, parts[2]);
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('dprDateDisplay').textContent =
+    dt.toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\//g,'.');
+  document.getElementById('autoRefreshBadge').style.display = (d === today) ? 'inline-flex' : 'none';
+}
+
+function startAutoRefresh(){
+  clearInterval(autoTimer);
+  autoTimer = setInterval(function(){
+    var d = document.getElementById('dprDate').value;
+    var today = new Date().toISOString().split('T')[0];
+    if(d === today) loadAllSections();
+  }, 30000);
+}
+
+function onDateChange(){
+  var d = document.getElementById('dprDate').value;
+  updateDateDisplay(d);
+  loadAllSections();
+  loadDateSidebar();
+}
+
+// ── HELPERS ─────────────────────────────────
+function nT(){ return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',hour12:true}); }
+
+function toast(m, type){
+  var t = document.getElementById('toast');
+  t.textContent = m;
+  t.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.className = ''; }, 2800);
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escA(s){ return String(s||'').replace(/'/g,"\\'").replace(/\n/g,' '); }
+
+async function api(m, u, b){
+  try {
+    var o = {method:m, headers:{'Content-Type':'application/json'}};
+    if(b) o.body = JSON.stringify(b);
+    var res = await fetch(u, o);
+    return await res.json();
+  } catch(e) {
+    console.error('API Error:', e);
+    return {error: e.message};
+  }
+}
+
+// ── PAGE NAVIGATION ─────────────────────────
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='boq') loadBOQ();
+  if(id==='progress'){ loadProgress(); loadBOQSug(); }
+  if(id==='manpower') loadManpower();
+  if(id==='permits') loadPermits();
+  if(id==='photos') loadPhotos();
+}
+
+// ── SECTION TABS ────────────────────────────
+function showSec(s, el){
+  CS = s;
+  document.querySelectorAll('.stab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  document.getElementById('formTitle').textContent = '➕ ADD — ' + SL[s];
+  document.getElementById('tableTitle').textContent = '📋 ' + SL[s];
+
+  // Toggle forms
+  if(s === 'remarks'){
+    document.getElementById('normalForm').style.display = 'none';
+    document.getElementById('remarksForm').style.display = 'block';
+  } else {
+    document.getElementById('normalForm').style.display = 'block';
+    document.getElementById('remarksForm').style.display = 'none';
+  }
+  renderSec();
+}
+
+// ── DATE SIDEBAR ─────────────────────────────
+async function loadDateSidebar(){
+  try {
+    var data = await api('GET', '/api/dates');
+    var el = document.getElementById('dateSidebar');
+    var curDate = document.getElementById('dprDate').value;
+    if(!data || !data.length){ el.innerHTML = '<div style="color:var(--muted);font-size:11px;">No dates yet.</div>'; return; }
+    el.innerHTML = data.slice(0,15).map(function(d){
+      var isActive = d.date === curDate;
+      return '<div class="date-item'+(isActive?' active':'')+'" onclick="jumpDate(\''+d.date+'\')">'+
+        d.date+'<div class="di-cnt">'+d.count+' entries</div></div>';
+    }).join('');
+  } catch(e) {}
+}
+
+function jumpDate(d){
+  document.getElementById('dprDate').value = d;
+  onDateChange();
+}
+
+// ── LOAD ALL SECTIONS ───────────────────────
+async function loadAllSections(){
+  var d = document.getElementById('dprDate').value; if(!d) return;
+  var data = await api('GET', '/api/entries/'+d);
+  allE = (data && typeof data === 'object' && !Array.isArray(data)) ? data : {};
+  updateCounts();
+  renderSec();
+}
+
+function updateCounts(){
+  ['work','planning','matrecv','matreq','remarks'].forEach(function(s){
+    var el = document.getElementById('cnt-'+s);
+    if(el) el.textContent = (allE[s]||[]).length;
+  });
+}
+
+// ── RENDER TABLE ─────────────────────────────
+function renderSec(){
+  var items = allE[CS] || [];
+  var el = document.getElementById('secTable');
+
+  if(!items.length){ el.innerHTML = '<div class="empty">No entries yet. Add above. ↑</div>'; return; }
+
+  // Special render for remarks
+  if(CS === 'remarks'){
+    var catColors = {Material:'bm',Manpower:'bpl',Equipment:'brq',Design:'bboq',Safety:'brq',Client:'bpur',Other:'brk','':{class:'brk'}};
+    el.innerHTML = items.map(function(e,i){
+      var cat = e.category || '';
+      var cc = catColors[cat] || 'brk';
+      return '<div class="remarks-item">'+
+        '<div style="display:flex;align-items:flex-start;gap:10px;">'+
+        '<div style="flex:1">'+
+          (cat ? '<span class="badge '+cc+'" style="margin-bottom:6px;display:inline-block;">'+cat+'</span>' : '')+
+          '<div class="remarks-text">'+esc(e.desc||e.text||e.remark||'')+'</div>'+
+          '<div class="remarks-meta">'+(e.time||'—')+'</div>'+
+        '</div>'+
+        '<div style="display:flex;gap:4px;">'+
+          '<button class="btn be bs" onclick="openEdit('+i+',\''+escA(e.desc||e.text||e.remark||'')+'\',\'\',\'\',true)">Edit</button>'+
+          '<button class="btn bd bs" onclick="delEntry('+i+')">Del</button>'+
+        '</div>'+
+        '</div></div>';
+    }).join('');
+    return;
+  }
+
+  var bc = BC[CS] || 'bboq';
+  el.innerHTML = '<div class="tbl-wrap"><table><thead><tr>'+
+    '<th>Sr.</th><th>Description / Particulars</th><th>Unit</th><th>Qty</th><th>Location</th><th>Time</th><th>Actions</th>'+
+    '</tr></thead><tbody>'+
+    items.map(function(e,i){
+      return '<tr>'+
+        '<td style="font-family:monospace;color:var(--muted);font-size:11px">'+(e.sr||i+1)+'</td>'+
+        '<td style="max-width:300px;font-weight:500">'+esc(e.desc||e.text||'')+'</td>'+
+        '<td><span class="badge '+bc+'">'+(e.unit||'—')+'</span></td>'+
+        '<td style="font-family:monospace;font-weight:600;color:var(--accent)">'+(e.qty||'—')+'</td>'+
+        '<td style="font-size:11px;color:var(--muted)">'+(e.location||e.loc||'—')+'</td>'+
+        '<td style="font-family:monospace;font-size:11px;white-space:nowrap">'+(e.time||'—')+'</td>'+
+        '<td style="white-space:nowrap">'+
+          '<button class="btn be bs" onclick="openEdit('+i+',\''+escA(e.desc||e.text||'')+'\',\''+escA(e.unit||'')+'\',\''+escA(e.qty||'')+'\')" >Edit</button>'+
+          '<button class="btn bd bs" style="margin-left:3px" onclick="delEntry('+i+')">Del</button>'+
+        '</td></tr>';
+    }).join('') +
+    '</tbody></table></div>';
+}
+
+// ── ADD ENTRY (Normal) ───────────────────────
+async function addEntry(){
+  var d = document.getElementById('dprDate').value;
+  var desc = document.getElementById('newDesc').value.trim();
+  var unit = document.getElementById('newUnit').value.trim();
+  var qty = document.getElementById('newQty').value.trim();
+  var loc = document.getElementById('newLoc').value.trim();
+  var time = nT();
+
+  if(!d){ toast('Please select a date first', 'err'); return; }
+  if(!desc){ toast('Description required!', 'err'); return; }
+
+  var r = await api('POST', '/api/section/'+d+'/'+CS, {desc, unit, qty, time, location: loc});
+  if(r && r.error){ toast(r.error, 'err'); return; }
+
+  toast('✅ Entry added!');
+  document.getElementById('newDesc').value = '';
+  document.getElementById('newUnit').value = '';
+  document.getElementById('newQty').value = '';
+  document.getElementById('newLoc').value = '';
+  await loadAllSections();
+  await loadDateSidebar();
+}
+
+// ── ADD REMARK ───────────────────────────────
+async function addRemark(){
+  var d = document.getElementById('dprDate').value;
+  var text = document.getElementById('remarkText').value.trim();
+  var cat = document.getElementById('remarkCat').value;
+
+  if(!d){ toast('Please select a date first', 'err'); return; }
+  if(!text || text.length < 3){ toast('Remark text required! (min 3 characters)', 'err'); return; }
+
+  var r = await api('POST', '/api/section/'+d+'/remarks', {
+    desc: text,
+    category: cat,
+    unit: '',
+    qty: '',
+    time: nT()
+  });
+
+  if(r && r.error){ toast(r.error, 'err'); return; }
+
+  toast('✅ Remark added!');
+  document.getElementById('remarkText').value = '';
+  document.getElementById('remarkCat').value = '';
+  await loadAllSections();
+  await loadDateSidebar();
+}
+
+// ── BULK ADD ─────────────────────────────────
+async function bulkAdd(){
+  var d = document.getElementById('dprDate').value;
+  var text = document.getElementById('bulkText').value.trim();
+  if(!d || !text){ toast('Date and text required', 'err'); return; }
+
+  var lines = text.split('\n'); var count = 0;
+  for(var i = 0; i < lines.length; i++){
+    var line = lines[i].trim(); if(!line) continue;
+    var parts = line.split('|').map(function(p){ return p.trim(); });
+    var desc = parts[0]||''; var unit = parts[1]||''; var qty = parts[2]||'';
+    if(!desc) continue;
+    await api('POST', '/api/section/'+d+'/'+CS, {desc, unit, qty, time: nT()});
+    count++;
+  }
+  toast('✅ '+count+' entries added');
+  document.getElementById('bulkText').value = '';
+  await loadAllSections();
+}
+
+// ── DELETE ENTRY ─────────────────────────────
+async function delEntry(idx){
+  var d = document.getElementById('dprDate').value;
+  if(!confirm('Delete this entry?')) return;
+  await api('DELETE', '/api/section/'+d+'/'+CS+'/'+idx);
+  toast('🗑️ Deleted');
+  await loadAllSections();
+}
+
+// ── CLEAR DAY ────────────────────────────────
+async function clearDay(){
+  var d = document.getElementById('dprDate').value;
+  if(!d || !confirm('Clear ALL data for '+d+'? This cannot be undone!')) return;
+  await api('DELETE', '/api/entries/'+d);
+  allE = {}; updateCounts(); renderSec();
+  toast('🗑️ All data cleared for '+d);
+}
+
+// ── EDIT MODAL ───────────────────────────────
+function openEdit(idx, desc, unit, qty, isRemark){
+  editMeta = {idx, isRemark: !!isRemark};
+  document.getElementById('eDesc').value = desc;
+  document.getElementById('eUnit').value = unit;
+  document.getElementById('eQty').value = qty;
+  document.getElementById('eUnitQtyRow').style.display = isRemark ? 'none' : 'grid';
+  document.getElementById('editModal').classList.add('show');
+}
+function closeModal(){ document.getElementById('editModal').classList.remove('show'); editMeta = null; }
+async function saveEdit(){
+  if(!editMeta) return;
+  var d = document.getElementById('dprDate').value;
+  var desc = document.getElementById('eDesc').value.trim();
+  var unit = document.getElementById('eUnit').value.trim();
+  var qty = document.getElementById('eQty').value.trim();
+  await api('PUT', '/api/section/'+d+'/'+CS+'/'+editMeta.idx, {desc, unit, qty});
+  toast('✅ Updated'); closeModal(); await loadAllSections();
+}
+document.getElementById('editModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+// ── CONFIG MODAL ─────────────────────────────
+function openConfigModal(){
+  document.getElementById('cfgWebhook').value = CFG.webhookUrl;
+  document.getElementById('cfgFolder').value = CFG.folderId;
+  document.getElementById('cfgName').value = CFG.officerName;
+  document.getElementById('cfgArea').value = CFG.area;
+  document.getElementById('configModal').classList.add('show');
+}
+function closeConfigModal(){ document.getElementById('configModal').classList.remove('show'); }
+function saveConfig(){
+  CFG.webhookUrl = document.getElementById('cfgWebhook').value.trim();
+  CFG.folderId = document.getElementById('cfgFolder').value.trim();
+  CFG.officerName = document.getElementById('cfgName').value.trim();
+  CFG.area = document.getElementById('cfgArea').value.trim();
+  localStorage.setItem('n8n_webhook', CFG.webhookUrl);
+  localStorage.setItem('drive_folder', CFG.folderId);
+  localStorage.setItem('officer_name', CFG.officerName);
+  localStorage.setItem('dpr_area', CFG.area);
+  closeConfigModal();
+  toast('✅ Config saved!');
+}
+document.getElementById('configModal').addEventListener('click', function(e){ if(e.target===this) closeConfigModal(); });
+
+// ── SEND TO DRIVE (via n8n webhook) ──────────
+async function sendToDrive(){
+  var d = document.getElementById('dprDate').value;
+  if(!d){ toast('Select a date first', 'err'); return; }
+
+  if(!CFG.webhookUrl){
+    // Fallback: direct download if no n8n configured
+    toast('⚙️ n8n webhook not configured. Use Setup button. Downloading locally instead...', 'info');
+    setTimeout(downloadDOCX, 1000);
+    return;
+  }
+
+  toast('☁️ Sending to Drive...', 'info');
+
+  try {
+    var payload = {
+      date: d,
+      officerName: CFG.officerName,
+      area: CFG.area,
+      folderId: CFG.folderId,
+      dprData: allE,
+      fileName: 'DPR_' + d + '_' + CFG.area.replace(/\//g,'-').replace(/\s/g,'') + '.docx'
+    };
+
+    var res = await fetch(CFG.webhookUrl, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+
+    if(res.ok){
+      var result = await res.json().catch(function(){ return {}; });
+      toast('✅ Sent to Google Drive successfully!');
+    } else {
+      throw new Error('HTTP ' + res.status);
+    }
+  } catch(e) {
+    toast('❌ Drive upload failed: ' + e.message + '. Downloading locally.', 'err');
+    setTimeout(downloadDOCX, 1500);
+  }
+}
+
+// ── DOWNLOAD DOCX ────────────────────────────
+async function downloadDOCX(){
+  var d = document.getElementById('dprDate').value;
+  if(!d){ toast('Select a date first', 'err'); return; }
+
+  toast('⬇ Generating DOCX...', 'info');
+
+  try {
+    var res = await fetch('/api/docx/'+d+'?name='+encodeURIComponent(CFG.officerName)+'&area='+encodeURIComponent(CFG.area));
+    if(!res.ok) throw new Error('Server error');
+    var blob = await res.blob();
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'DPR_'+d+'.docx';
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a); URL.revokeObjectURL(url);
+    toast('✅ DOCX downloaded!');
+  } catch(e) {
+    toast('❌ DOCX generation failed: '+e.message, 'err');
+  }
+}
+
+// ── BOQ MASTER ───────────────────────────────
+async function loadBOQ(){
+  var data = await api('GET', '/api/boq'); var keys = Object.keys(data||{});
+  var el = document.getElementById('boqTable');
+  if(!keys.length){ el.innerHTML = '<div class="empty">No BOQ items yet.</div>'; return; }
+  el.innerHTML = '<table><thead><tr><th>BOQ No</th><th>Description</th><th>Unit</th><th>Total Qty</th><th>Actions</th></tr></thead><tbody>'+
+    keys.map(function(k){ var d = data[k]; return '<tr>'+
+      '<td><span style="font-family:monospace;color:var(--accent);font-weight:700">'+k+'</span></td>'+
+      '<td>'+esc(d.desc)+'</td>'+
+      '<td><span class="badge bboq">'+d.unit+'</span></td>'+
+      '<td style="font-family:monospace;font-weight:600">'+d.qty+'</td>'+
+      '<td><button class="btn be bs" onclick="editBOQ(\''+k+'\',\''+escA(d.desc)+'\',\''+d.unit+'\','+d.qty+')">Edit</button>'+
+      '<button class="btn bd bs" style="margin-left:3px" onclick="deleteBOQ(\''+k+'\')">Del</button></td></tr>';
+    }).join('')+'</tbody></table>';
+}
+function editBOQ(no,desc,unit,qty){
+  document.getElementById('boqNo').value=no;
+  document.getElementById('boqDesc').value=desc;
+  document.getElementById('boqUnit').value=unit;
+  document.getElementById('boqQty').value=qty;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function saveBOQ(){
+  var no=document.getElementById('boqNo').value.trim().toUpperCase();
+  var desc=document.getElementById('boqDesc').value.trim();
+  var unit=document.getElementById('boqUnit').value.trim().toUpperCase();
+  var qty=document.getElementById('boqQty').value;
+  if(!no||!desc||!unit||!qty){toast('All fields required',true);return;}
+  await api('POST','/api/boq',{boqNo:no,desc,unit,qty});
+  toast('✅ BOQ saved — '+no);
+  ['boqNo','boqDesc','boqUnit','boqQty'].forEach(function(id){document.getElementById(id).value='';});
+  loadBOQ();
+}
+async function deleteBOQ(no){
+  if(!confirm('Delete BOQ '+no+'?'))return;
+  await api('DELETE','/api/boq/'+no);
+  toast('🗑️ '+no+' deleted'); loadBOQ();
+}
+async function bulkBOQ(){
+  var text=document.getElementById('boqBulkText').value.trim();
+  if(!text){toast('Paste BOQ data first',true);return;}
+  var r=await api('POST','/api/boq/bulk',{text});
+  if(r&&r.error){toast(r.error,true);return;}
+  toast('✅ '+(r.count||'?')+' BOQ items uploaded');
+  document.getElementById('boqBulkText').value='';
+  loadBOQ();
+}
+
+// ── BOQ PROGRESS ─────────────────────────────
+async function loadBOQSug(){
+  var boq=await api('GET','/api/boq');
+  document.getElementById('boqSug').innerHTML=Object.keys(boq||{}).map(function(k){return '<option value="'+k+'">';}).join('');
+}
+async function addProgress(){
+  var date=document.getElementById('progDate').value;
+  var building=document.getElementById('progBlock').value;
+  var boqNo=document.getElementById('progBOQ').value.trim().toUpperCase();
+  var qty=document.getElementById('progQty').value;
+  if(!date||!boqNo||!qty){toast('Date, BOQ No and Qty required',true);return;}
+  var r=await api('POST','/api/boqdata',{building,boqNo,qty,date});
+  if(r&&r.error){toast(r.error,true);return;}
+  toast('✅ Progress logged');
+  document.getElementById('progQty').value='';
+  loadProgress();
+}
+async function loadProgress(){
+  var boq=await api('GET','/api/boq'); var data=await api('GET','/api/boqdata');
+  var el=document.getElementById('progressTable'); var rows=[];
+  for(var b in (data||{})){for(var n in data[b]){
+    if(!boq||!boq[n])continue;
+    var till=0; data[b][n].forEach(function(e){till+=e.qty;});
+    var total=boq[n].qty; var pct=Math.min(100,((till/total)*100)).toFixed(1);
+    rows.push({b,n,desc:boq[n].desc,unit:boq[n].unit,total,till,pct,len:data[b][n].length});
+  }}
+  if(!rows.length){el.innerHTML='<div class="empty">No progress data yet.</div>';return;}
+  el.innerHTML='<table><thead><tr><th>Block</th><th>BOQ No</th><th>Description</th><th>Unit</th><th>BOQ Qty</th><th>Done</th><th>Balance</th><th>Progress</th><th>Action</th></tr></thead><tbody>'+
+    rows.map(function(r){var bal=r.total-r.till;return '<tr>'+
+      '<td><span class="badge bboq">'+r.b+'</span></td>'+
+      '<td style="font-family:monospace;color:var(--accent);font-weight:700">'+r.n+'</td>'+
+      '<td>'+esc(r.desc)+'</td><td>'+r.unit+'</td>'+
+      '<td style="font-family:monospace">'+r.total+'</td>'+
+      '<td style="font-family:monospace;color:var(--green);font-weight:600">'+r.till+'</td>'+
+      '<td style="font-family:monospace;color:'+(bal<0?'var(--red)':'var(--muted)')+'">'+bal+'</td>'+
+      '<td style="min-width:130px"><div style="display:flex;align-items:center;gap:6px"><div class="pw" style="flex:1"><div class="pb" style="width:'+r.pct+'%"></div></div><span style="font-family:monospace;font-size:11px;color:var(--accent);white-space:nowrap">'+r.pct+'%</span></div></td>'+
+      '<td><button class="btn bd bs" onclick="delLP(\''+r.b+'\',\''+r.n+'\','+(r.len-1)+')">Del Last</button></td></tr>';
+    }).join('')+'</tbody></table>';
+}
+async function delLP(b,n,idx){
+  if(idx<0||!confirm('Delete last entry for '+b+' '+n+'?'))return;
+  await api('DELETE','/api/boqdata/'+b+'/'+n+'/'+idx);
+  toast('🗑️ Deleted'); loadProgress();
+}
+
+// ── MANPOWER ─────────────────────────────────
+function calcTotal(){
+  var s=parseInt(document.getElementById('mpSkilled').value)||0;
+  var u=parseInt(document.getElementById('mpUnskilled').value)||0;
+  var sp=parseInt(document.getElementById('mpSup').value)||0;
+  document.getElementById('mpTotal').value=s+u+sp;
+}
+async function loadManpower(){
+  var d=document.getElementById('mpDate').value; if(!d)return;
+  var data=await api('GET','/api/manpower/'+d);
+  var el=document.getElementById('mpTable'); var sum=document.getElementById('mpSummary');
+  if(!data||!data.length){el.innerHTML='<div class="empty">No manpower for this date.</div>';sum.innerHTML='';return;}
+  var totSup=0,totS=0,totU=0,totAll=0;
+  data.forEach(function(r){totSup+=r.supervisor||0;totS+=r.skilled||0;totU+=r.unskilled||0;totAll+=(r.supervisor||0)+(r.skilled||0)+(r.unskilled||0);});
+  sum.innerHTML='<div class="sumrow">'+
+    '<div class="sumbox"><div class="sumlabel">Total</div><div class="sumval">'+totAll+'</div></div>'+
+    '<div class="sumbox"><div class="sumlabel">Supervisor</div><div class="sumval">'+totSup+'</div></div>'+
+    '<div class="sumbox"><div class="sumlabel">Skilled</div><div class="sumval">'+totS+'</div></div>'+
+    '<div class="sumbox"><div class="sumlabel">Unskilled</div><div class="sumval">'+totU+'</div></div>'+
+    '</div>';
+  el.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Vendor / Agency</th><th>Supervisor</th><th>Skilled</th><th>Unskilled</th><th>Total</th><th>Time</th><th>Action</th></tr></thead><tbody>'+
+    data.map(function(r,i){var tot=(r.supervisor||0)+(r.skilled||0)+(r.unskilled||0);return '<tr>'+
+      '<td style="font-weight:600">'+esc(r.vendor)+'</td>'+
+      '<td style="font-family:monospace;text-align:center">'+(r.supervisor||0)+'</td>'+
+      '<td style="font-family:monospace;text-align:center">'+r.skilled+'</td>'+
+      '<td style="font-family:monospace;text-align:center">'+r.unskilled+'</td>'+
+      '<td style="font-family:monospace;font-weight:700;color:var(--accent);text-align:center">'+tot+'</td>'+
+      '<td style="font-family:monospace;font-size:11px">'+r.time+'</td>'+
+      '<td><button class="btn bd bs" onclick="delMP('+i+')">Del</button></td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+async function addManpower(){
+  var d=document.getElementById('mpDate').value;
+  var vendor=document.getElementById('mpVendor').value.trim();
+  var sup=document.getElementById('mpSup').value||0;
+  var skilled=document.getElementById('mpSkilled').value||0;
+  var unskilled=document.getElementById('mpUnskilled').value||0;
+  if(!d||!vendor){toast('Date and Vendor required',true);return;}
+  await api('POST','/api/manpower/'+d,{vendor,supervisor:sup,skilled,unskilled,time:nT()});
+  toast('✅ Manpower added');
+  ['mpVendor','mpSup','mpSkilled','mpUnskilled','mpTotal'].forEach(function(id){document.getElementById(id).value='';});
+  loadManpower();
+}
+async function delMP(idx){
+  var d=document.getElementById('mpDate').value;
+  if(!confirm('Delete?'))return;
+  await api('DELETE','/api/manpower/'+d+'/'+idx);
+  toast('🗑️ Deleted'); loadManpower();
+}
+
+// ── PERMITS ──────────────────────────────────
+var PERMIT_COLORS={'General':'bboq','Hot Work':'brq','Lifting':'bm','Height Work':'bpl','Confined Space':'brq','Electrical':'bw','Excavation':'brk'};
+async function loadPermits(){
+  var d=document.getElementById('pmDate').value; if(!d)return;
+  var data=await api('GET','/api/permits/'+d);
+  var el=document.getElementById('pmTable');
+  if(!data||!data.length){el.innerHTML='<div class="empty">No permits for this date.</div>';return;}
+  el.innerHTML='<div class="tbl-wrap"><table><thead><tr><th>Type</th><th>Location</th><th>Permit No</th><th>Issued By</th><th>Status</th><th>Time</th><th>Action</th></tr></thead><tbody>'+
+    data.map(function(r,i){var bc=PERMIT_COLORS[r.type]||'bboq'; var sc=r.status==='Open'?'permit-open':r.status==='Suspended'?'permit-suspended':'permit-closed';return '<tr>'+
+      '<td><span class="badge '+bc+'">'+r.type+'</span></td>'+
+      '<td>'+esc(r.location)+'</td>'+
+      '<td style="font-family:monospace;color:var(--accent)">'+esc(r.number||'—')+'</td>'+
+      '<td>'+esc(r.issuer||'—')+'</td>'+
+      '<td><span class="'+sc+'">'+r.status+'</span></td>'+
+      '<td style="font-family:monospace;font-size:11px">'+r.time+'</td>'+
+      '<td><button class="btn bd bs" onclick="delPM('+i+')">Del</button></td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+async function addPermit(){
+  var d=document.getElementById('pmDate').value;
+  var type=document.getElementById('pmType').value;
+  var location=document.getElementById('pmLocation').value.trim();
+  var number=document.getElementById('pmNumber').value.trim();
+  var issuer=document.getElementById('pmIssuer').value.trim();
+  var status=document.getElementById('pmStatus').value;
+  if(!d||!location){toast('Date and Location required',true);return;}
+  await api('POST','/api/permits/'+d,{type,location,number,issuer,status,time:nT()});
+  toast('✅ Permit added');
+  ['pmLocation','pmNumber','pmIssuer'].forEach(function(id){document.getElementById(id).value='';});
+  loadPermits();
+}
+async function delPM(idx){
+  var d=document.getElementById('pmDate').value;
+  if(!confirm('Delete?'))return;
+  await api('DELETE','/api/permits/'+d+'/'+idx);
+  toast('🗑️ Deleted'); loadPermits();
+}
+
+// ── PHOTOS ───────────────────────────────────
+async function loadPhotos(){
+  var d=document.getElementById('photoDate').value; if(!d)return;
+  var data=await api('GET','/api/photos/'+d);
+  var el=document.getElementById('photoGrid');
+  if(!data||!data.length){el.innerHTML='<div class="empty">No photos for this date.</div>';return;}
+  el.innerHTML=data.map(function(p,i){return '<div style="border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;">'+
+    '<div style="display:flex;gap:10px;">'+
+    '<span style="font-size:22px">📷</span>'+
+    '<div style="flex:1">'+
+    '<div style="display:flex;gap:10px;align-items:center;margin-bottom:6px;">'+
+    '<span style="font-family:monospace;font-size:12px;color:var(--accent);font-weight:700">Photo '+(i+1)+'</span>'+
+    '<span style="font-size:11px;color:var(--muted)">'+p.time+'</span>'+
+    '</div>'+
+    (p.caption?'<div style="margin-bottom:6px;font-size:13px"><b>Caption:</b> '+esc(p.caption)+'</div>':'')+
+    '<div style="background:var(--bg);border-radius:6px;padding:10px;font-size:12px;line-height:1.8;white-space:pre-wrap;">'+esc(p.analysis)+'</div>'+
+    '</div></div></div>';
+  }).join('');
+}
+</script>
+</body>
+</html>
