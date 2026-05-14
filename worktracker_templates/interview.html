@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>Interview Coach — Voice Practice</title>
+<style>
+:root{
+  --bg:#f8f7f4; --surface:#fff; --border:rgba(0,0,0,0.1);
+  --text:#1a1a1a; --muted:#666; --hint:#999;
+  --blue:#185FA5; --blue-l:#E6F1FB; --blue-d:#0C447C;
+  --green:#1D9E75; --green-l:#EAF3DE;
+  --red:#E24B4A; --red-l:#FCEBEB;
+  --amber:#EF9F27; --amber-l:#FAEEDA;
+  --r:10px; --rs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}
+
+/* ── Layout ── */
+.page{display:flex;flex-direction:column;height:100vh;max-width:680px;margin:0 auto;padding:0}
+.topbar{display:flex;align-items:center;gap:12px;padding:14px 20px;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.topbar a{font-size:13px;color:var(--muted);text-decoration:none}
+.topbar a:hover{color:var(--text)}
+.topbar-title{font-size:15px;font-weight:500;flex:1}
+.streak-pill{display:flex;align-items:center;gap:6px;background:var(--green-l);color:#3B6D11;font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px}
+.streak-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+/* ── Topic bar ── */
+.topic-bar{padding:14px 20px;background:var(--surface);border-bottom:0.5px solid var(--border);flex-shrink:0}
+.topic-label{font-size:11px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.04em}
+.topic-chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 14px;border-radius:20px;border:0.5px solid var(--border);font-size:13px;cursor:pointer;background:var(--bg);color:var(--muted);transition:all .12s;white-space:nowrap}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.active{background:var(--blue-l);border-color:var(--blue);color:var(--blue-d);font-weight:500}
+
+/* ── Chat area ── */
+.chat{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.bubble{max-width:88%;padding:12px 16px;border-radius:16px;font-size:14px;line-height:1.6;animation:pop .15s ease}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.bubble.ai{background:var(--surface);border:0.5px solid var(--border);border-bottom-left-radius:4px;align-self:flex-start}
+.bubble.ai .bubble-role{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.bubble.user{background:var(--blue);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.bubble.feedback{background:var(--green-l);border:0.5px solid rgba(29,158,117,.25);border-bottom-left-radius:4px;align-self:flex-start}
+.bubble.feedback .bubble-role{font-size:11px;color:#3B6D11;margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.bubble.system-msg{align-self:center;background:transparent;color:var(--hint);font-size:12px;padding:4px 0}
+
+/* ── Status bar ── */
+.status-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 20px;flex-shrink:0;min-height:36px}
+.status-text{font-size:13px;color:var(--muted)}
+.voice-bars{display:flex;align-items:center;gap:3px;height:20px}
+.vb{width:3px;background:var(--blue);border-radius:2px;transition:height .08s;height:4px}
+.voice-bars.active .vb{animation:bounce var(--d,.3s) ease-in-out infinite alternate}
+@keyframes bounce{to{height:var(--h,16px)}}
+
+/* ── Controls ── */
+.controls{padding:14px 20px 20px;background:var(--surface);border-top:0.5px solid var(--border);flex-shrink:0}
+.ctrl-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
+.answer-input{flex:1;padding:10px 12px;border:0.5px solid var(--border);border-radius:var(--r);font-size:14px;font-family:inherit;color:var(--text);background:var(--bg);resize:none;line-height:1.5;min-height:52px;max-height:120px;overflow-y:auto}
+.answer-input:focus{outline:none;border-color:var(--blue);background:var(--surface)}
+.btn-row{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.coach-options{display:grid;grid-template-columns:1.1fr .9fr .7fr auto;gap:8px;margin-bottom:10px;align-items:end}
+.coach-field label{display:block;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.coach-field select,.coach-field input{width:100%;height:34px;border:0.5px solid var(--border);border-radius:var(--rs);background:var(--bg);padding:0 9px;font:inherit;font-size:12px;color:var(--text)}
+.toggle{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);height:34px;white-space:nowrap}
+.toggle input{width:16px;height:16px}
+
+/* ── Buttons ── */
+.btn{padding:9px 18px;border-radius:var(--rs);border:0.5px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.primary:hover{background:var(--blue-d)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.sm{padding:7px 14px;font-size:12px}
+
+/* ── Mic button ── */
+.mic-wrap{position:relative}
+.mic-btn{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:all .12s;background:var(--bg);border:0.5px solid var(--border);flex-shrink:0}
+.mic-btn:hover{background:var(--blue-l);border-color:var(--blue)}
+.mic-btn.recording{background:var(--red);border-color:var(--red);animation:pulse 1.2s infinite}
+.mic-btn.speaking{background:var(--blue-l);border-color:var(--blue)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(226,75,74,.35)}50%{box-shadow:0 0 0 10px rgba(226,75,74,0)}}
+.mic-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+
+/* ── Session stats ── */
+.session-stats{display:flex;gap:16px;align-items:center}
+.ss{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.ss-n{font-size:14px;font-weight:500;color:var(--text)}
+
+/* ── Start screen ── */
+.start-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;gap:16px}
+.start-icon{font-size:48px}
+.start-title{font-size:20px;font-weight:500}
+.start-sub{font-size:14px;color:var(--muted);line-height:1.6;max-width:320px}
+.start-btn{padding:12px 28px;font-size:15px;font-weight:500;border-radius:var(--r);border:none;background:var(--blue);color:#fff;cursor:pointer;transition:all .12s}
+.start-btn:hover{background:var(--blue-d)}
+
+/* ── Permission banner ── */
+.perm-banner{background:var(--amber-l);border:0.5px solid var(--amber);border-radius:var(--rs);padding:10px 14px;font-size:13px;color:#633806;margin-bottom:10px;display:none}
+.perm-banner.show{display:block}
+.mic-guide{background:var(--blue-l);border:0.5px solid rgba(24,95,165,.25);border-radius:var(--rs);padding:10px 14px;font-size:12px;color:var(--blue-d);margin-bottom:10px;line-height:1.5}
+.mic-guide b{font-weight:700}
+.mic-guide a{color:var(--blue-d);font-weight:700}
+.mic-guide code{background:#fff;border:0.5px solid var(--border);border-radius:4px;padding:1px 4px;color:#111}
+.mic-guide button{margin-left:6px;padding:3px 8px;border-radius:5px;border:0.5px solid rgba(24,95,165,.35);background:#fff;color:var(--blue-d);font-size:11px;font-weight:700;cursor:pointer}
+
+/* ── Scrollbar ── */
+.chat::-webkit-scrollbar{width:4px}
+.chat::-webkit-scrollbar-track{background:transparent}
+.chat::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+/* ── Mobile tweaks ── */
+@media(max-width:480px){
+  .topbar,.topic-bar,.controls{padding-left:14px;padding-right:14px}
+  .chat{padding:12px 14px}
+  .topic-chips{gap:4px}
+  .chip{padding:5px 10px;font-size:12px}
+  .btn{padding:8px 14px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- Top bar -->
+<div class="topbar">
+  <a href="/">← Dashboard</a>
+  <div class="topbar-title">Interview Coach</div>
+  <div class="streak-pill" id="streak-pill" style="display:none">
+    <div class="streak-dot"></div>
+    <span id="streak-n">0</span> today
+  </div>
+</div>
+
+<!-- Topic selector -->
+<div class="topic-bar">
+  <div class="topic-label">Topic</div>
+  <div class="topic-chips">
+    <div class="chip active" onclick="setTopic(this,'Today\'s DPR Work')">Today's DPR Work</div>
+    <div class="chip" onclick="setTopic(this,'MEP Fundamentals')">MEP Basics</div>
+    <div class="chip" onclick="setTopic(this,'HVAC Systems')">HVAC</div>
+    <div class="chip" onclick="setTopic(this,'Electrical Systems')">Electrical</div>
+    <div class="chip" onclick="setTopic(this,'Plumbing & Drainage')">Plumbing</div>
+    <div class="chip" onclick="setTopic(this,'Fire Fighting')">Fire Fighting</div>
+    <div class="chip" onclick="setTopic(this,'Project Management')">Project Management</div>
+    <div class="chip" onclick="setTopic(this,'MEP Estimation')">Estimation</div>
+  </div>
+</div>
+
+<!-- Chat -->
+<div class="chat" id="chat">
+  <div class="start-screen" id="start-screen">
+    <div class="start-icon">🎤</div>
+    <div class="start-title">Voice Interview Practice</div>
+    <div class="start-sub">Pick a topic above, then start. The GM will ask you questions out loud and give spoken feedback on your answers. Works on mobile and desktop.</div>
+    <button class="start-btn" onclick="startSession()">Start interview</button>
+  </div>
+</div>
+
+<!-- Status -->
+<div class="status-bar" id="status-bar" style="display:none">
+  <div class="voice-bars" id="voice-bars">
+    <div class="vb" style="--d:.25s;--h:14px"></div>
+    <div class="vb" style="--d:.35s;--h:18px"></div>
+    <div class="vb" style="--d:.2s;--h:12px"></div>
+    <div class="vb" style="--d:.4s;--h:20px"></div>
+    <div class="vb" style="--d:.3s;--h:16px"></div>
+    <div class="vb" style="--d:.22s;--h:10px"></div>
+  </div>
+  <div class="status-text" id="status-text">Ready</div>
+</div>
+
+<!-- Controls -->
+<div class="controls" id="controls" style="display:none">
+  <div class="perm-banner" id="perm-banner">
+    Microphone blocked. Because this page is running on plain HTTP, Chrome/Edge may block voice input. Quick fix: open
+    <b>chrome://flags/#unsafely-treat-insecure-origin-as-secure</b>, add <b>http://80.225.193.121:3000</b>, set Enabled, Relaunch Chrome, then Allow microphone.
+  </div>
+  <div class="mic-guide" id="mic-guide">
+    <b>Bluetooth mic setup:</b> select <b>Microphone (AB13X USB Audio)</b>, not Stereo Mix.
+    <br>Chrome mic settings:
+    <a href="chrome://settings/content/microphone" target="_blank" rel="noopener">chrome://settings/content/microphone</a>
+    <button type="button" onclick="copyText('chrome://settings/content/microphone')">Copy</button>
+    <br>If HTTP mic is blocked, open:
+    <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code>
+    <button type="button" onclick="copyText('chrome://flags/#unsafely-treat-insecure-origin-as-secure')">Copy</button>
+    and add <code>http://80.225.193.121:3000</code>.
+    <br>Windows input settings:
+    <a href="ms-settings:sound">Open Sound Input</a>
+    <button type="button" onclick="copyText('ms-settings:sound')">Copy</button>
+  </div>
+  <div class="coach-options">
+    <div class="coach-field">
+      <label>Voice</label>
+      <select id="voice-select" onchange="setVoice(this.value)"></select>
+    </div>
+    <div class="coach-field">
+      <label>Speed</label>
+      <select id="rate-select" onchange="setRate(this.value)">
+        <option value="0.86">Slow</option>
+        <option value="0.94" selected>Natural</option>
+        <option value="1.04">Fast</option>
+      </select>
+    </div>
+    <div class="coach-field">
+      <label>Mic Input</label>
+      <select id="mic-select" onchange="setMicDevice(this.value)">
+        <option value="">Default mic</option>
+      </select>
+    </div>
+    <label class="toggle"><input type="checkbox" id="auto-listen" checked onchange="S.autoListen=this.checked"> Auto mic</label>
+  </div>
+  <div class="ctrl-row">
+    <div class="mic-wrap">
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()" title="Hold to speak / tap to toggle">🎤</button>
+      <div class="mic-label" id="mic-label">Tap to speak</div>
+    </div>
+    <textarea class="answer-input" id="answer-input" placeholder="Speak your answer or type here…" rows="2"
+      oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+  </div>
+  <div class="btn-row">
+    <div class="session-stats">
+      <div class="ss"><span class="ss-n" id="q-count">0</span> Qs</div>
+      <div class="ss"><span class="ss-n" id="done-count">0</span> Done</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm" onclick="testVoice()" title="Check speaker voice">🔈 Test Voice</button>
+      <button class="btn sm" onclick="testMic()" title="Check microphone permission and input">🎙 Test Mic</button>
+      <button class="btn sm" onclick="loadMicDevices(true)" title="Refresh microphone list">↻ Mics</button>
+      <button class="btn sm" onclick="replayLast()" title="Replay last AI speech">🔊 Replay</button>
+      <button class="btn sm" onclick="stopAllVoice()" title="Stop voice and mic">Stop</button>
+      <button class="btn sm" onclick="skipQuestion()">Skip →</button>
+      <button class="btn primary" onclick="submitAnswer()">Submit ↵</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- .page -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+const S = {
+  topic: 'Today\'s DPR Work',
+  active: false,
+  listening: false,
+  speaking: false,
+  currentQ: '',
+  history: [],
+  qCount: 0,
+  doneCount: 0,
+  lastSpoken: '',
+  recognition: null,
+  synth: window.speechSynthesis,
+  voices: [],
+  selectedVoice: '',
+  micDevices: [],
+  selectedMic: '',
+  rate: 0.94,
+  autoListen: true,
+  transcript: '',
+  speechUnlocked: false
+};
+
+// ── Voice setup ────────────────────────────────────────────────────────────
+function loadVoices() {
+  S.voices = S.synth.getVoices();
+  const sel = document.getElementById('voice-select');
+  if (sel) {
+    const old = sel.value || S.selectedVoice;
+    sel.innerHTML = '';
+    S.voices
+      .filter(v => /^en/i.test(v.lang) || /hindi|india|zira|google/i.test(v.name))
+      .forEach(v => sel.add(new Option(`${v.name} (${v.lang})`, v.name)));
+    if (old) sel.value = old;
+    if (!sel.value && sel.options.length) sel.value = bestVoice()?.name || sel.options[0].value;
+    S.selectedVoice = sel.value || '';
+  }
+}
+loadVoices();
+if (S.synth.onvoiceschanged !== undefined) S.synth.onvoiceschanged = loadVoices;
+setTimeout(loadVoices, 600);
+setTimeout(loadVoices, 1600);
+
+async function loadMicDevices(forcePermission) {
+  const sel = document.getElementById('mic-select');
+  if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try {
+    if (forcePermission && navigator.mediaDevices.getUserMedia) {
+      const probe = await navigator.mediaDevices.getUserMedia({ audio: true });
+      probe.getTracks().forEach(t => t.stop());
+    }
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    S.micDevices = devices.filter(d => d.kind === 'audioinput');
+    const old = sel.value || S.selectedMic || '';
+    sel.innerHTML = '';
+    sel.add(new Option('Default mic', ''));
+    S.micDevices.forEach((d, i) => {
+      const label = d.label || ('Microphone ' + (i + 1));
+      sel.add(new Option(label, d.deviceId));
+    });
+    sel.value = old;
+    if (!sel.value && S.micDevices.length === 1) sel.value = S.micDevices[0].deviceId;
+    S.selectedMic = sel.value || '';
+    warnIfStereoMix();
+  } catch (e) {
+    setStatus('Could not read mic list. Allow microphone permission, then press ↻ Mics.');
+  }
+}
+
+function setMicDevice(id) {
+  S.selectedMic = id || '';
+  warnIfStereoMix();
+}
+
+function selectedMicLabel() {
+  const sel = document.getElementById('mic-select');
+  if (!sel) return '';
+  return sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : '';
+}
+
+function warnIfStereoMix() {
+  const label = selectedMicLabel();
+  if (/stereo mix/i.test(label)) {
+    showPermBanner('Wrong input selected: Stereo Mix is speaker loopback, not your microphone. Select Microphone / Microphone Array in Chrome and Windows Sound Input.');
+    setStatus('Wrong input: Stereo Mix selected. Choose real Microphone, then press Test Mic.');
+    return true;
+  }
+  return false;
+}
+
+function bestVoice() {
+  if (S.selectedVoice) {
+    const chosen = S.voices.find(v => v.name === S.selectedVoice);
+    if (chosen) return chosen;
+  }
+  const prefer = ['Google UK English Female','Google US English','Microsoft Zira','Microsoft Heera','en-IN','Samantha'];
+  for (const p of prefer) {
+    const v = S.voices.find(v => v.name.includes(p) || v.lang.includes(p));
+    if (v) return v;
+  }
+  return S.voices.find(v => v.lang.startsWith('en')) || S.voices[0] || null;
+}
+
+function setVoice(name) { S.selectedVoice = name; }
+function setRate(rate) { S.rate = parseFloat(rate) || 0.94; }
+
+function unlockVoice() {
+  if (!S.synth || S.speechUnlocked) return;
+  try {
+    S.synth.cancel();
+    const u = new SpeechSynthesisUtterance('Voice ready');
+    u.volume = 0.01;
+    u.rate = 1;
+    u.onend = () => { S.speechUnlocked = true; };
+    u.onerror = () => { S.speechUnlocked = true; };
+    S.synth.speak(u);
+    setTimeout(() => {
+      try { S.synth.cancel(); S.speechUnlocked = true; } catch(e) {}
+    }, 220);
+  } catch(e) {
+    S.speechUnlocked = true;
+  }
+}
+
+function stopAllVoice() {
+  if (S.listening) stopListening();
+  if (S.synth) S.synth.cancel();
+  S.speaking = false;
+  setMicState('ready');
+  setStatus('Stopped — ready when you are');
+}
+
+function speak(text, onEnd) {
+  if (!text) { if(onEnd) onEnd(); return; }
+  if (!S.synth || !('SpeechSynthesisUtterance' in window)) {
+    setStatus('AI voice not supported in this browser. Use Chrome/Edge or press Replay after changing browser.');
+    if (onEnd) onEnd();
+    return;
+  }
+  loadVoices();
+  try { S.synth.cancel(); S.synth.resume(); } catch(e) {}
+  S.lastSpoken = text;
+  const u = new SpeechSynthesisUtterance(text);
+  const voice = bestVoice();
+  if (voice) u.voice = voice;
+  u.lang = (voice && voice.lang) || 'en-IN';
+  u.rate = S.rate; u.pitch = 1.02; u.volume = 1;
+  u.onstart = () => { S.speaking = true; setStatus('Speaking…', true); setMicState('speaking'); };
+  u.onend = () => {
+    S.speaking = false;
+    setStatus('Listening for your answer…');
+    setMicState('ready');
+    if (onEnd) onEnd();
+  };
+  u.onerror = (e) => {
+    S.speaking = false;
+    setMicState('ready');
+    setStatus('Voice failed: ' + ((e && e.error) || 'browser blocked audio') + '. Press Test Voice or change voice.');
+    if (onEnd) onEnd();
+  };
+  try {
+    S.synth.speak(u);
+    setTimeout(() => { try { if (S.synth.paused) S.synth.resume(); } catch(e) {} }, 100);
+    setTimeout(() => {
+      if (S.speaking && !S.synth.speaking) {
+        S.speaking = false;
+        setMicState('ready');
+        setStatus('Voice did not start. Press Test Voice, select another voice, or check browser sound.');
+        if (onEnd) onEnd();
+      }
+    }, 1800);
+  } catch(e) {
+    S.speaking = false;
+    setMicState('ready');
+    setStatus('Voice error: ' + (e.message || 'browser blocked audio'));
+    if (onEnd) onEnd();
+  }
+}
+
+function replayLast() { if (S.lastSpoken) speak(S.lastSpoken); }
+function testVoice() {
+  unlockVoice();
+  setTimeout(() => speak('Voice test. If you can hear this, AI speaking is working.'), 260);
+}
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => setStatus('Copied: ' + text)).catch(() => setStatus(text));
+  } else {
+    setStatus(text);
+  }
+}
+
+// ── Speech recognition ─────────────────────────────────────────────────────
+function initRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.continuous = true;
+  r.interimResults = true;
+  r.lang = navigator.language || 'en-IN';
+  r.onresult = e => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+      else interim += e.results[i][0].transcript;
+    }
+    const full = (S.transcript + final).trim();
+    document.getElementById('answer-input').value = full + (interim ? ' ' + interim : '');
+    autoResize(document.getElementById('answer-input'));
+    S.transcript = full;
+  };
+  r.onerror = e => {
+    const err = e && e.error ? e.error : '';
+    if (err === 'no-speech') {
+      setStatus('No speech detected. Speak closer to mic, check Windows input, or type answer.');
+      setMicState('recording');
+      if (S.listening) {
+        setTimeout(() => {
+          if (!S.listening || S.speaking) return;
+          try { r.start(); } catch(retryErr) {}
+        }, 700);
+      }
+      return;
+    }
+    if (err === 'audio-capture') {
+      showPermBanner('No microphone found or Windows input is disabled');
+    } else if (err === 'not-allowed' || err === 'service-not-allowed') {
+      showPermBanner('Microphone permission denied by browser');
+    } else {
+      showPermBanner(err);
+    }
+    stopListening();
+  };
+  r.onend = () => { if (S.listening) { try { r.start(); } catch(e){} } };
+  return r;
+}
+
+function startListening() {
+  if (S.speaking) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showPermBanner('speech recognition not supported'); return; }
+  if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    showPermBanner('HTTP page blocked by browser security');
+    setStatus('Mic blocked by browser security. Enable Chrome insecure-origin flag or use HTTPS.');
+    return;
+  }
+  if (warnIfStereoMix()) return;
+  if (!S.recognition) S.recognition = initRecognition();
+  S.transcript = document.getElementById('answer-input').value.trim();
+  try {
+    S.recognition.start();
+    S.listening = true;
+    setMicState('recording');
+    setStatus('Listening… speak your answer');
+    document.getElementById('perm-banner').classList.remove('show');
+  } catch(e) {
+    showPermBanner(e && e.message ? e.message : 'mic start failed');
+    setStatus('Mic start failed. Check Chrome permission and insecure-origin setting.');
+  }
+}
+
+function stopListening() {
+  S.listening = false;
+  if (S.recognition) { try { S.recognition.stop(); } catch(e){} }
+  setMicState('ready');
+  setStatus('Ready — submit your answer or speak again');
+}
+
+function toggleMic() {
+  if (S.speaking) { S.synth.cancel(); S.speaking = false; setMicState('ready'); return; }
+  if (S.listening) stopListening();
+  else startListening();
+}
+
+async function testMic() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showPermBanner('Browser does not support microphone test');
+    setStatus('Mic test not supported. Use latest Chrome/Edge.');
+    return;
+  }
+  try {
+    const audioConstraint = S.selectedMic ? { deviceId: { exact: S.selectedMic } } : true;
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+    const track = stream.getAudioTracks()[0];
+    const label = track && track.label ? track.label : 'input device detected';
+    if (/stereo mix/i.test(label)) {
+      showPermBanner('Wrong input selected: Stereo Mix is speaker loopback, not your microphone. Select Microphone / Microphone Array in Chrome and Windows Sound Input.');
+      setStatus('Wrong input: ' + label + '. Change input device to real Microphone, then Test Mic again.');
+    } else {
+      setStatus('Mic permission OK: ' + label + '. Now press mic and speak.');
+      document.getElementById('perm-banner').classList.remove('show');
+    }
+    stream.getTracks().forEach(t => t.stop());
+    await loadMicDevices(false);
+  } catch (e) {
+    showPermBanner(e && e.name ? e.name : 'mic test failed');
+    setStatus('Mic permission/device problem. Check Chrome site permission and Windows input device.');
+  }
+}
+
+function showPermBanner(reason) {
+  const banner = document.getElementById('perm-banner');
+  if (!banner) return;
+  const cleanReason = reason ? String(reason).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c])) : '';
+  if (/stereo mix|wrong input/i.test(cleanReason)) {
+    banner.innerHTML = '<b>Wrong microphone selected.</b> Chrome is using <b>Stereo Mix</b>, which is speaker loopback, not your Bluetooth mic.' +
+      '<br><b>Use this:</b> <b>Microphone (AB13X USB Audio)</b> for your Bluetooth headset.' +
+      '<br>Open <b>chrome://settings/content/microphone</b> and select <b>Microphone (AB13X USB Audio)</b>.' +
+      '<button type="button" onclick="copyText(\\'chrome://settings/content/microphone\\')">Copy Chrome Mic Link</button>' +
+      '<br>Also check Windows <b>Settings &gt; System &gt; Sound &gt; Input</b> and select <b>Microphone (AB13X USB Audio)</b>, not Stereo Mix.' +
+      '<br><b>After changing:</b> close this tab, reopen Interview Coach, press <b>↻ Mics</b>, then <b>🎙 Test Mic</b>.';
+    banner.classList.add('show');
+    return;
+  }
+  const extra = cleanReason ? '<br><b>Reason:</b> ' + cleanReason : '';
+  banner.innerHTML = 'Microphone blocked. Because this page is running on plain HTTP, Chrome/Edge may block voice input. Quick fix: open <b>chrome://flags/#unsafely-treat-insecure-origin-as-secure</b>, add <b>http://80.225.193.121:3000</b>, set Enabled, Relaunch Chrome, then Allow microphone.' + extra;
+  banner.classList.add('show');
+}
+
+// ── UI helpers ─────────────────────────────────────────────────────────────
+function setStatus(txt, bars = false) {
+  document.getElementById('status-text').textContent = txt;
+  document.getElementById('voice-bars').classList.toggle('active', bars);
+}
+
+function setMicState(state) {
+  const btn = document.getElementById('mic-btn');
+  const lbl = document.getElementById('mic-label');
+  btn.classList.remove('recording','speaking');
+  if (state === 'recording') { btn.classList.add('recording'); btn.textContent = '⏹'; lbl.textContent = 'Tap to stop'; }
+  else if (state === 'speaking') { btn.classList.add('speaking'); btn.textContent = '🔊'; lbl.textContent = 'AI speaking'; }
+  else { btn.textContent = '🎤'; lbl.textContent = 'Tap to speak'; }
+}
+
+function addBubble(text, type, role = '') {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + type;
+  if (role) div.innerHTML = `<div class="bubble-role">${role}</div>${text.replace(/\n/g,'<br>')}`;
+  else div.innerHTML = text.replace(/\n/g,'<br>');
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addSystem(text) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'bubble system-msg';
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function updateCounts() {
+  document.getElementById('q-count').textContent = S.qCount;
+  document.getElementById('done-count').textContent = S.doneCount;
+  const pill = document.getElementById('streak-pill');
+  pill.style.display = S.doneCount > 0 ? 'flex' : 'none';
+  document.getElementById('streak-n').textContent = S.doneCount;
+}
+
+function setTopic(el, topic) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  S.topic = topic;
+  if (S.active) addSystem('Topic changed to ' + topic + '. Next question will be on this topic.');
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 480) {
+    e.preventDefault(); submitAnswer();
+  }
+}
+
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', () => loadMicDevices(false));
+}
+loadMicDevices(false);
+
+// ── Session ────────────────────────────────────────────────────────────────
+async function startSession() {
+  unlockVoice();
+  S.active = true;
+  S.history = [];
+  S.qCount = 0; S.doneCount = 0;
+  document.getElementById('start-screen').remove();
+  document.getElementById('status-bar').style.display = 'flex';
+  document.getElementById('controls').style.display = 'block';
+  updateCounts();
+  addSystem('Session started — ' + S.topic);
+  await askQuestion();
+}
+
+async function askQuestion() {
+  setStatus('Getting question…', true);
+  document.getElementById('answer-input').value = '';
+  S.transcript = '';
+  document.getElementById('answer-input').disabled = true;
+
+  try {
+    const res = await fetch('/api/ai/interview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ topic: S.topic, mode: 'question', history: S.history })
+    });
+    const data = await res.json();
+    const qText = data.text;
+    S.currentQ = qText;
+    S.qCount++;
+    updateCounts();
+
+    S.history.push({ role: 'assistant', content: qText });
+    addBubble(qText, 'ai', 'GM / Director');
+    document.getElementById('answer-input').disabled = false;
+
+    speak(qText, () => {
+      setStatus('Your turn — speak or type your answer');
+      // auto-start mic after question on mobile
+      if (S.autoListen) {
+        setTimeout(() => { if (!S.listening && !S.speaking) startListening(); }, 300);
+      }
+    });
+  } catch(e) {
+    addBubble('Could not load question. Check your connection.', 'ai', 'Error');
+    setStatus('Error — try again');
+    document.getElementById('answer-input').disabled = false;
+  }
+}
+
+async function submitAnswer() {
+  const answer = document.getElementById('answer-input').value.trim();
+  if (!answer) { setStatus('Please speak or type an answer first'); return; }
+  if (S.listening) stopListening();
+
+  addBubble(answer, 'user');
+  S.history.push({ role: 'user', content: answer });
+  document.getElementById('answer-input').value = '';
+  S.transcript = '';
+  setStatus('Getting feedback…', true);
+  document.getElementById('answer-input').disabled = true;
+
+  try {
+    const res = await fetch('/api/ai/interview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        topic: S.topic, mode: 'feedback',
+        question: S.currentQ, answer: answer
+      })
+    });
+    const data = await res.json();
+    const fb = data.text;
+    S.doneCount++;
+    updateCounts();
+
+    S.history.push({ role: 'assistant', content: fb });
+    addBubble(fb, 'feedback', 'GM / Director Feedback');
+
+    speak(fb, () => {
+      setStatus('Ready for next question');
+      document.getElementById('answer-input').disabled = false;
+      setTimeout(askQuestion, 800);
+    });
+  } catch(e) {
+    addBubble('Could not get feedback. Asking next question.', 'feedback', 'Error');
+    document.getElementById('answer-input').disabled = false;
+    setTimeout(askQuestion, 1000);
+  }
+}
+
+async function skipQuestion() {
+  if (S.listening) stopListening();
+  S.synth.cancel();
+  S.speaking = false;
+  addSystem('Question skipped');
+  document.getElementById('answer-input').value = '';
+  S.transcript = '';
+  await askQuestion();
+}
+</script>
+</body>
+</html>

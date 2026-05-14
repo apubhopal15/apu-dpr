@@ -1,20 +1,32 @@
-node_modules/
 .env
-credentials.json
+.env.*
+!.env.example
 
-# Runtime data
-boq.json
-data.json
-entries.json
-photo_log.json
-photos/
+venv/
+node_modules/
+__pycache__/
+*.pyc
 
-# Generated reports
-DPR_*.docx
-PHOTO_LOG_*.docx
+data/
+backups/
+downloads/
+final-dpr/
+scratch/
+safety_references/
+.gemini/
+.wwebjs_cache/
 
-# Logs and local files
 *.log
-npm-debug.log*
-.DS_Store
-Thumbs.db
+latest_err*
+pm2_*.txt
+server_startup.log
+
+*.zip
+*.tar.gz
+*.docx
+*.xlsx
+*.dxf
+*.scr
+*.sqlite3
+*.db
+*.bak*

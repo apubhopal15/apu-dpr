@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VLDD</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#b7d8a8;color:#000;font-family:Arial,Helvetica,sans-serif}.app{max-width:1120px;margin:auto;padding:10px}.paper{background:#fff;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}h1{margin:0 0 4px;font-size:24px;line-height:1;text-transform:uppercase}.rolebox{border:2px solid #111;border-radius:8px;padding:9px;margin:10px 0;font-size:13px;font-weight:900;text-transform:uppercase;background:#f7fff4}.meta{display:grid;grid-template-columns:auto 1fr;gap:8px 46px;align-items:center;margin-bottom:8px;font-size:14px;font-weight:900;text-transform:uppercase}.meta input{border:0;border-bottom:1px solid #111;padding:3px 4px;font-size:16px;font-weight:900;text-transform:uppercase}.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.menu button{min-height:70px;font-size:18px;background:#145c4f;color:#fff;border:0}.page{display:none}.page.active{display:block}.form{display:grid;gap:8px;margin:12px 0;padding:10px;border:2px solid #111;border-radius:8px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.trades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}label{display:grid;gap:4px;font-size:12px;font-weight:900;text-transform:uppercase;color:#444}input,textarea{width:100%;min-height:38px;border:1px solid #777;border-radius:5px;padding:7px;font:inherit;font-weight:800}.trades input{text-align:center}.btns,.rolebar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button{min-height:40px;border:1px solid #777;border-radius:6px;padding:0 12px;background:#eee;font-weight:900}.save,.home{background:#145c4f;color:#fff;border:0}.rolebar button.active{background:#145c4f;color:#fff;border:0}.analysis{margin:10px 0;padding:10px;border:2px solid #111;border-radius:8px;display:grid;gap:8px}.analysis h2{font-size:16px;margin:0;text-transform:uppercase}.analysis pre{white-space:pre-wrap;word-break:break-word;border:1px solid #111;margin:0;padding:8px;min-height:54px;font-weight:800;background:#fafafa}.table-wrap{overflow:auto;border:2px solid #111}table{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #111;padding:7px 5px;text-align:center;font-size:14px;font-weight:900;overflow-wrap:anywhere}th{background:#fff}.left{text-align:left}.empty{height:70px;color:#666}.remarks{display:grid;grid-template-columns:150px 1fr;border:2px solid #111;border-top:0}.remarks strong{display:grid;place-items:center;border-right:2px solid #111;font-size:16px}.remarks textarea{border:0;border-radius:0;min-height:64px}.note{margin:8px 0;color:#333;font-size:12px;font-weight:800}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:10px;font-weight:800;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}@media(max-width:640px){.grid,.trades{grid-template-columns:repeat(2,1fr)}h1{font-size:20px}.remarks{grid-template-columns:1fr}.remarks strong{border-right:0;border-bottom:2px solid #111;padding:10px}}@media print{body{background:#fff}.form,.btns,.note,.analysis,.menu,.rolebox{display:none}.paper{box-shadow:none;border-radius:0}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="paper">
+      <h1>Project Name : <input id="project" value="APU BHOPAL"></h1>
+      <h1>Project Execution Controller</h1>
+      <div class="rolebox">Your role: daily target completion owner. Bots support you for vendor, BOQ, engineering, safety, PD decision and recovery action.</div>
+      <h1>Vendor Labour Deployment Details</h1>
+      <div class="meta"><span>Date</span><input id="date" type="date"></div>
+      <div id="page-home" class="page active">
+        <div class="menu">
+          <button data-page="labour" type="button">Labour Details</button>
+          <button data-page="bots" type="button">PM / PD / Engineer / Safety</button>
+          <button data-page="camera" type="button">My Photo / Upload</button>
+          <button data-page="combined" type="button">Combined / Print</button>
+        </div>
+      </div>
+
+      <div id="page-labour" class="page">
+      <button class="home" type="button">Home</button>
+      <form id="form" class="form">
+        <div class="grid">
+          <label>Vendor Name<input id="vendor" placeholder="KEME" required></label>
+          <label>Building<input id="building" placeholder="CSS"></label>
+          <label>Work<input id="work" placeholder="JB Open" required></label>
+        </div>
+        <div class="trades">
+          <label>Eng<input id="eng" type="number" min="0" inputmode="numeric"></label>
+          <label>Sup<input id="sup" type="number" min="0" inputmode="numeric"></label>
+          <label>Elec<input id="elec" type="number" min="0" inputmode="numeric"></label>
+          <label>Plum<input id="plum" type="number" min="0" inputmode="numeric"></label>
+          <label>Paint<input id="painter" type="number" min="0" inputmode="numeric"></label>
+          <label>Fab<input id="fabricator" type="number" min="0" inputmode="numeric"></label>
+          <label>Help<input id="helper" type="number" min="0" inputmode="numeric"></label>
+          <label>Manual Trade<input id="manualTrade" placeholder="Trade name"></label>
+          <label>Manual Nos.<input id="manualNos" type="number" min="0" inputmode="numeric"></label>
+        </div>
+        <button class="save" type="submit">Save Row</button>
+      </form>
+
+      <div class="btns">
+        <button id="download" type="button">Download Report</button>
+        <button id="bossCopy" type="button">4x4 Print + Telegram</button>
+        <button id="print" type="button">Print / PDF + Telegram</button>
+        <button id="attendance" type="button">Attendance Reply</button>
+        <button id="whatsapp" type="button">WhatsApp Share</button>
+        <button id="shareApp" type="button">Share</button>
+        <button id="sample" type="button">Sample</button>
+      </div>
+      </div>
+
+      <div id="page-bots" class="page">
+      <button class="home" type="button">Home</button>
+      <section class="analysis">
+        <h2>Target Action Support</h2>
+        <textarea id="analysisText" placeholder="TYPE OR TAKE PHOTO/PDF/DXF FOR SAFETY, ELECTRICAL, BOQ, PD ACTION"></textarea>
+        <div class="rolebar">
+          <button class="role active" data-role="all" type="button">All Bots</button>
+          <button class="role" data-role="pm" type="button">PM</button>
+          <button class="role" data-role="pd" type="button">PD</button>
+          <button class="role" data-role="ee" type="button">Engineer</button>
+          <button class="role" data-role="so" type="button">Safety</button>
+        </div>
+        <div class="btns"><button id="analyze" class="save" type="button">Ask Selected Bot</button><button id="shareAnalysis" type="button">Share</button></div>
+        <pre id="analysisOut">NO ANALYSIS</pre>
+      </section>
+      </div>
+
+      <div id="page-camera" class="page">
+        <button class="home" type="button">Home</button>
+        <section class="analysis">
+          <h2>My Photo / Upload</h2>
+          <textarea id="cameraText" placeholder="TYPE MATERIAL / SITE ISSUE WITH PHOTO/PDF/DXF"></textarea>
+          <label>Upload Key / Camera<input id="cameraFile" type="file" accept="image/*,.pdf,.dxf,.txt" capture="environment"></label>
+          <div class="btns"><button id="cameraOpen" type="button">Open Camera / File</button><button id="cameraAnalyze" class="save" type="button">Upload & Analyze</button><button id="shareCamera" type="button">Share</button></div>
+          <div id="cameraFileName" class="note">NO FILE SELECTED</div>
+          <pre id="cameraOut">NO ANALYSIS</pre>
+        </section>
+      </div>
+
+      <div id="page-combined" class="page"><button class="home" type="button">Home</button><div class="btns"><button id="loadData" class="save" type="button">Load Data</button></div>
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr><th rowspan="2">SR.<br>NO.</th><th rowspan="2">Vendor<br>Name</th><th rowspan="2">Building</th><th rowspan="2">work</th><th colspan="8">Trade Wise Details</th><th rowspan="2">Total</th><th rowspan="2">Edit</th></tr>
+            <tr><th>Eng</th><th>Sup</th><th>Elec</th><th>Plum</th><th>Paint</th><th>Fab</th><th>Help</th><th>Manual</th></tr>
+          </thead>
+          <tbody id="body"></tbody>
+          <tfoot><tr><th colspan="4">Total</th><th id="teng">0</th><th id="tsup">0</th><th id="telec">0</th><th id="tplum">0</th><th id="tpainter">0</th><th id="tfabricator">0</th><th id="thelper">0</th><th id="tmanual">0</th><th id="grand">0</th><th>Nos.</th></tr></tfoot>
+        </table>
+      </section>
+      <section class="remarks"><strong>Remarks</strong><textarea id="remarks"></textarea></section>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    document.addEventListener("input",e=>{const el=e.target;if(!el.matches("input:not([type=number]):not([type=date]),textarea"))return;const s=el.selectionStart,v=el.value.toUpperCase();if(el.value!==v){el.value=v;try{el.setSelectionRange(s,s)}catch(_){}}});
+    document.querySelectorAll("input:not([type=number]):not([type=date]),textarea").forEach(el=>{el.spellcheck=true;el.autocapitalize="characters";el.autocomplete="on";});
+    const trades=["eng","sup","elec","plum","painter","fabricator","helper"],api="/api/vldd/records";
+    const $=id=>document.getElementById(id);let allRows=[],rows=[],edit=null,botRole="all";
+    $("project").value="APU BHOPAL";$("date").value=localDate();
+    $("date").oninput=render;$("project").oninput=render;
+    document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+    document.querySelectorAll(".home").forEach(b=>b.onclick=()=>showPage("home"));
+    $("loadData").onclick=load;$("cameraOpen").onclick=()=>$("cameraFile").click();$("cameraFile").onchange=()=>{const n=$("cameraFile").files[0]?.name||"NO FILE SELECTED";$("cameraFileName").textContent=n;toast(n)};
+    document.querySelectorAll(".role").forEach(b=>b.onclick=()=>{botRole=b.dataset.role;document.querySelectorAll(".role").forEach(x=>x.classList.toggle("active",x===b));toast(b.textContent+" bot selected")});
+    $("form").onsubmit=async e=>{e.preventDefault();const payload=collect();if(!payload.vendor||!payload.work){toast("Vendor and work required");return}const rec=await saveRecord(payload);if(rec){allRows=allRows.filter(x=>x.id!==rec.id);allRows.unshift(rec)}$("form").reset();edit=null;render();toast("Saved fast")};
+    $("body").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;if(b.dataset.act==="d"){if(!confirm("DELETE THIS ROW?"))return;await delRecord(r.id);await load();return}edit=r.id;["vendor","building","work","manualTrade","manualNos",...trades].forEach(f=>$(f).value=r[snake(f)]||r[f]||"");$("remarks").value=r.remarks||"";scrollTo(0,0)};
+    $("sample").onclick=async()=>{const a=await saveRecord({project:$("project").value,report_date:$("date").value,vendor:"KEME",building:"CSS",work:"JB Opening",eng:1,sup:1,elec:1,helper:2,remarks:$("remarks").value});const b=await saveRecord({project:$("project").value,report_date:$("date").value,vendor:"Sudhir/JSS Power",building:"DG Stack",work:"DG Stack Fabrication",sup:1,fabricator:2,helper:2,remarks:$("remarks").value});[a,b].filter(Boolean).forEach(rec=>{allRows=allRows.filter(x=>x.id!==rec.id);allRows.unshift(rec)});render();toast("Sample saved fast")};
+    $("download").onclick=async()=>{try{const r=await fetch("/api/vldd/report-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reportPayload())});const b=await r.blob();downloadBlob(b,"vldd-4x4-report.png","image/png");toast("4x4 image downloaded")}catch(e){downloadBlob(reportHtml(),"vldd-4x4-report.html","text/html")}};
+    $("bossCopy").onclick=async()=>{await sendTelegram();const h=reportHtml(true);if(window.AndroidApp){window.AndroidApp.printReport(h);return}const w=open("","_blank");w.document.write(h);w.document.close();w.print()};
+    $("print").onclick=async()=>{await sendTelegram();const h=reportHtml();if(window.AndroidApp){window.AndroidApp.printReport(h);return}const w=open("","_blank");w.document.write(h);w.document.close();w.print()};
+    $("attendance").onclick=sendAttendance;
+    $("analyze").onclick=analyzeSite;
+    $("cameraAnalyze").onclick=analyzeCamera;
+    $("shareApp").onclick=()=>shareText(reportText());
+    $("shareAnalysis").onclick=()=>shareText($("analysisOut").textContent||$("analysisText").value||"APU TARGET ACTION");
+    $("shareCamera").onclick=()=>shareText($("cameraOut").textContent||$("cameraText").value||"APU CAMERA ANALYSIS");
+    $("whatsapp").onclick=()=>{const text=reportText();if(window.AndroidApp){window.AndroidApp.shareWhatsApp(text);return}navigator.share?navigator.share({title:"VLDD",text}):navigator.clipboard.writeText(text).then(()=>toast("Copied for WhatsApp"))};
+    async function load(){try{const r=await fetch(api,{cache:"no-store"});const j=await r.json();allRows=j.records||[]}catch(e){toast("Server load failed");allRows=[]}render()}
+    async function saveRecord(payload){const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!r.ok)throw new Error("save failed");const j=await r.json();return j.record||null}
+    async function delRecord(id){try{const r=await fetch(api+"/"+encodeURIComponent(id),{method:"DELETE"});let j={};try{j=await r.json()}catch(_){}toast(r.ok?"Deleted":(j.detail||"Delete blocked"))}catch(e){toast("Delete failed")}}
+    function collect(){const p={id:edit,project:$("project").value,report_date:$("date").value,vendor:$("vendor").value.trim(),building:$("building").value.trim(),work:$("work").value.trim(),manual_trade:$("manualTrade").value.trim(),manual_nos:num($("manualNos").value),remarks:$("remarks").value};trades.forEach(t=>p[t]=num($(t).value));return p}
+    function render(){rows=allRows.filter(r=>(r.report_date||"")===$("date").value);if(!rows.length){$("body").innerHTML="<tr><td class='empty' colspan='14'>No rows added for selected date.</td></tr>"}else{$("body").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td class="left">${esc(r.vendor)}</td><td>${esc(r.building)}</td><td class="left">${esc(r.work)}</td>${trades.map(t=>`<td>${r[t]||""}</td>`).join("")}<td>${r.manual_trade?esc(r.manual_trade)+": "+r.manual_nos:""}</td><td>${total(r)}</td><td><button data-act="e" data-id="${r.id}">E</button> <button data-act="d" data-id="${r.id}">D</button></td></tr>`).join("")}trades.forEach(t=>$("t"+t).textContent=sum(t));$("tmanual").textContent=rows.reduce((a,r)=>a+num(r.manual_nos),0);$("grand").textContent=rows.reduce((a,r)=>a+total(r),0)}
+    function reportPayload(){return{project:$("project").value,report_date:$("date").value,remarks:$("remarks").value,rows:rows.filter(r=>total(r)>0),text:reportText()}}
+    async function sendTelegram(){try{const r=await fetch("/api/vldd/telegram",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reportPayload())});toast(r.ok?"Telegram print sent":"Telegram failed")}catch(e){toast("Telegram failed")}}
+    async function sendAttendance(){try{const r=await fetch("/api/vldd/attendance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(reportPayload())});toast(r.ok?"Attendance replied":"Attendance failed")}catch(e){toast("Attendance failed")}}
+    async function analyzeSite(){try{toast("Bot checking");const fd=new FormData();fd.append("text",$("analysisText").value||"");fd.append("role",botRole);const r=await fetch("/api/mobile/analyze",{method:"POST",body:fd});const j=await r.json();$("analysisOut").textContent=j.answer||"NO REPLY";toast(r.ok?"Bot reply ready":"Analysis failed")}catch(e){$("analysisOut").textContent="ANALYSIS FAILED";toast("Analysis failed")}}
+    async function analyzeCamera(){try{toast("Upload running");const fd=new FormData();fd.append("text",$("cameraText").value||"");fd.append("role","all");if($("cameraFile").files[0])fd.append("file",$("cameraFile").files[0]);const r=await fetch("/api/mobile/analyze",{method:"POST",body:fd});const j=await r.json();$("cameraOut").textContent=j.answer||"NO REPLY";toast(r.ok?"Upload reply ready":"Upload failed")}catch(e){$("cameraOut").textContent="UPLOAD FAILED";toast("Upload failed")}}
+    function reportHtml(boss){const pr=rows.filter(r=>total(r)>0),psum=t=>pr.reduce((a,r)=>a+num(r[t]),0),pt=trades.filter(t=>psum(t)>0),manualTotal=pr.reduce((a,r)=>a+num(r.manual_nos),0),showManual=manualTotal>0,tc=pt.length+(showManual?1:0),heads=pt.map(t=>`<th>${label(t)}</th>`).join("")+(showManual?"<th>Manual</th>":"");const manualText=pr.filter(r=>r.manual_trade&&num(r.manual_nos)).map(r=>`${r.vendor} ${r.manual_trade} ${r.manual_nos}`).join("; ");const rem=[$("remarks").value,manualText].filter(Boolean).join("; ");return`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:4in 4in;margin:4mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;background:#fff;margin:0;color:#000}.paper{background:#fff;margin:0 auto;padding:0;width:4in;max-width:4in}h1{margin:0 0 2px;font-size:12px;line-height:1.05;text-transform:uppercase;font-weight:700}.date{margin:3px 0 4px;font-size:9px;font-weight:700;text-transform:uppercase}.date span{display:inline-block;margin-left:22px}table{width:100%;border-collapse:collapse;table-layout:fixed;border:1px solid #000}th,td{border:1px solid #000;padding:2px 1px;text-align:center;font-size:7.3px;line-height:1.08;font-weight:700;vertical-align:middle;white-space:normal;word-break:break-word;overflow-wrap:anywhere}th{background:#fff}.sr{width:20px}.vendor{width:52px}.building{width:40px}.work{width:56px}.total{width:28px}.left{text-align:left}.remarks{display:grid;grid-template-columns:52px 1fr;border:1px solid #000;border-top:0;min-height:24px;font-size:7.5px;font-weight:700;white-space:normal;word-break:break-word;overflow-wrap:anywhere}.remarks div{display:flex;align-items:center;padding:3px}.remarks div:first-child{justify-content:center;border-right:1px solid #000}@media print{body{background:#fff}.paper{width:100%;max-width:none;padding:0}}</style><div class=paper><h1>Project Name : ${esc($("project").value)}</h1><h1>Vendor Labour Deployment Details</h1><div class=date>Date <span>${fmt($("date").value)}</span></div><table><thead><tr><th class=sr rowspan=2>SR.<br>NO.</th><th class=vendor rowspan=2>Vendor<br>Name</th><th class=building rowspan=2>Building</th><th class=work rowspan=2>work</th><th colspan=${Math.max(tc,1)}>Trade Wise Details</th><th class=total rowspan=2>Total</th></tr><tr>${heads||"<th>Nos.</th>"}</tr></thead><tbody>${pr.map((r,i)=>`<tr><td>${i+1}</td><td class=left>${esc(r.vendor)}</td><td>${esc(r.building)}</td><td class=left>${esc(r.work)}</td>${pt.map(t=>`<td>${r[t]||""}</td>`).join("")}${showManual?`<td>${num(r.manual_nos)||""}</td>`:""}${heads?"":`<td></td>`}<td>${total(r)}</td></tr>`).join("")}</tbody><tfoot><tr><th></th><th></th><th></th><th>Total</th>${pt.map(t=>`<th>${psum(t)}</th>`).join("")}${showManual?`<th>${manualTotal}</th>`:""}${heads?"":`<th></th>`}<th>${pr.reduce((a,r)=>a+total(r),0)}</th></tr></tfoot></table><div class=remarks><div>Remarks</div><div>${esc(rem)}</div></div></div>`}
+    function reportText(){const pr=rows.filter(r=>total(r)>0);return["VLDD REPORT",$("project").value,fmt($("date").value),"Total: "+pr.reduce((a,r)=>a+total(r),0)+" Nos.",""].concat(pr.map((r,i)=>`${i+1}. ${r.vendor} - ${r.building} - ${r.work} - ${total(r)} Nos.`)).join("\n")}
+    function snake(f){return f.replace(/[A-Z]/g,m=>"_"+m.toLowerCase())}function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));if(name==="combined")load()}function shareText(text){text=String(text||"").trim();if(!text){toast("Nothing to share");return}if(window.AndroidApp){window.AndroidApp.shareAny(text);return}navigator.share?navigator.share({title:"APU",text}):navigator.clipboard.writeText(text).then(()=>toast("Copied"))}function localDate(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)}function label(t){return({eng:"Eng",sup:"Sup",elec:"Elec",plum:"Plum",painter:"Paint",fabricator:"Fab",helper:"Help"}[t]||t)}function num(v){v=Number(v);return Number.isFinite(v)&&v>0?v:0}function total(r){return trades.reduce((a,t)=>a+num(r[t]),0)+num(r.manual_nos)}function sum(t){return rows.reduce((a,r)=>a+num(r[t]),0)}function fmt(v){const p=(v||"").split("-");return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:v}function esc(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}function downloadBlob(c,n,t){const a=document.createElement("a");a.href=URL.createObjectURL(c instanceof Blob?c:new Blob([c],{type:t}));a.download=n;a.click();URL.revokeObjectURL(a.href)}render();
+  </script>
+</body>
+</html>

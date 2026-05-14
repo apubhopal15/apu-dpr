@@ -1,31 +1,46 @@
-# APU DPR Bot
+# APU DPR Live Project
 
-Telegram bot for Shapoorji Pallonji APU DPR entries, BOQ progress, DPR DOCX generation, Google Drive upload, Google Sheet logging, and Gemini photo analysis.
+Live source snapshot for the APU DPR dashboard, Telegram bot, work tracker, AI assistants, and supporting web tools running on the Oracle server.
+
+## Live PM2 Processes
+
+The production server currently runs from `/home/ubuntu/apu-dpr`:
+
+```bash
+pm2 describe apu-server
+pm2 describe apu-telegram
+```
+
+`apu-telegram` runs:
+
+```bash
+/home/ubuntu/apu-dpr/venv/bin/python telegram_bot.py
+```
+
+`apu-server` runs:
+
+```bash
+/home/ubuntu/apu-dpr/venv/bin/uvicorn main:app --host 0.0.0.0 --port 3000
+```
 
 ## Setup
 
-1. Install dependencies:
-
 ```bash
-npm install
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 ```
 
-2. Create `.env` from `.env.example` and fill the real values.
-3. Keep `credentials.json` in the project folder on the server. Do not commit it.
-4. Start the bot:
+Fill `.env` with real values on the server only. Do not commit `.env`, runtime data, generated DPR files, databases, caches, or service-account JSON.
+
+## Start
 
 ```bash
-npm start
+pm2 start ecosystem.config.js
+pm2 restart all
 ```
 
-For PM2:
+## Notes
 
-```bash
-pm2 start index.js --name dpr-bot
-pm2 restart dpr-bot
-```
-
-## Prompt
-
-The photo analysis prompt is controlled by `PHOTO_ANALYSIS_PROMPT` in `.env`.
-Paste the final system prompt there when updating production.
+Runtime folders such as `data/`, `downloads/`, `final-dpr/`, `.wwebjs_cache/`, `venv/`, and logs are intentionally ignored. Keep production secrets in `.env`.

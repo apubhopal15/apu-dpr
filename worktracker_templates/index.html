@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Work Tracker — Daily Report & Planner</title>
+<style>
+:root {
+  --bg: #f8f7f4;
+  --surface: #ffffff;
+  --border: rgba(0,0,0,0.1);
+  --border-hover: rgba(0,0,0,0.2);
+  --text: #1a1a1a;
+  --text-muted: #666;
+  --text-hint: #999;
+  --blue: #185FA5;
+  --blue-light: #E6F1FB;
+  --blue-dark: #0C447C;
+  --green: #1D9E75;
+  --green-light: #EAF3DE;
+  --red: #E24B4A;
+  --red-light: #FCEBEB;
+  --amber: #EF9F27;
+  --amber-light: #FAEEDA;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── Layout ── */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 0.5px solid var(--border); padding: 1.5rem 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.main { padding: 2rem; max-width: 860px; }
+
+/* ── Sidebar ── */
+.logo { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 0.25rem; }
+.logo-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 1.5rem; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; color: var(--text-muted); cursor: pointer; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active { background: var(--blue-light); color: var(--blue-dark); font-weight: 500; }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+.sidebar-stats { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 0.5px solid var(--border); }
+.sidebar-stat { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 12px; }
+.sidebar-stat-label { color: var(--text-muted); }
+.sidebar-stat-value { font-weight: 500; color: var(--text); }
+.streak-pill { display: flex; align-items: center; gap: 6px; background: var(--green-light); color: #3B6D11; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 20px; margin-top: 1rem; }
+.streak-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+
+/* ── Sections ── */
+.section { display: none; }
+.section.active { display: block; }
+.page-title { font-size: 20px; font-weight: 500; margin-bottom: 4px; }
+.page-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+.card-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.stat { background: var(--bg); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+.stat-n { font-size: 26px; font-weight: 500; }
+.stat-l { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+/* ── Forms ── */
+input[type=text], input[type=date], input[type=time], select, textarea {
+  width: 100%; padding: 8px 10px; border: 0.5px solid var(--border);
+  border-radius: var(--radius-sm); font-size: 13px; font-family: inherit;
+  color: var(--text); background: var(--bg); line-height: 1.6; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--blue); background: #fff; }
+textarea { resize: vertical; min-height: 70px; }
+label { font-size: 12px; color: var(--text-muted); display: block; margin-bottom: 4px; margin-top: 10px; }
+.form-row { display: flex; gap: 8px; align-items: flex-start; }
+.form-row > * { flex: 1; }
+
+/* ── Buttons ── */
+.btn { padding: 8px 16px; border-radius: var(--radius-sm); border: 0.5px solid var(--border-hover); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .12s; }
+.btn:hover { background: var(--bg); }
+.btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn.primary:hover { background: var(--blue-dark); }
+.btn.success { background: var(--green); color: #fff; border-color: var(--green); }
+.btn.sm { padding: 5px 12px; font-size: 12px; }
+.btn.danger-sm { padding: 4px 9px; font-size: 12px; color: #A32D2D; border-color: #F7C1C1; background: var(--red-light); }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+/* ── Task list ── */
+.task-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+.task-item:last-child { border-bottom: none; }
+.task-check { width: 17px; height: 17px; border: 0.5px solid var(--border-hover); border-radius: 4px; cursor: pointer; flex-shrink: 0; margin-top: 2px; display: flex; align-items: center; justify-content: center; font-size: 10px; background: var(--bg); }
+.task-check.done { background: var(--green); border-color: var(--green); color: #fff; }
+.pdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.pdot.high { background: var(--red); }
+.pdot.med { background: var(--amber); }
+.pdot.low { background: var(--green); }
+.task-body { flex: 1; min-width: 0; }
+.task-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+.task-text.done { color: var(--text-hint); text-decoration: line-through; }
+.task-note { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500; margin-left: 6px; }
+.badge.done { background: var(--green-light); color: #3B6D11; }
+.badge.progress { background: var(--blue-light); color: #185FA5; }
+.badge.blocked { background: var(--red-light); color: #A32D2D; }
+.badge.pending { background: var(--amber-light); color: #854F0B; }
+
+/* ── Mood ── */
+.mood-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.mood-btn { padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border); font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text-muted); }
+.mood-btn.active { background: var(--blue-light); border-color: var(--blue); color: var(--blue-dark); }
+
+/* ── History ── */
+.report-block { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 10px; }
+.report-block.has-plan { border-left: 2.5px solid var(--blue); }
+.report-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.report-date { font-size: 13px; font-weight: 500; color: var(--text); }
+.report-meta { font-size: 11px; color: var(--text-muted); }
+.report-section { font-size: 11px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 10px 0 4px; }
+.report-body { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+/* ── Plan task row ── */
+.plan-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+.plan-row input { flex: 1; }
+.plan-row select { width: 80px; flex: none; }
+
+/* ── AI box ── */
+.ai-box { background: var(--blue-light); border: 0.5px solid rgba(24,95,165,0.2); border-radius: var(--radius-sm); padding: 12px; margin-top: 10px; font-size: 13px; color: var(--text); line-height: 1.7; display: none; }
+.ai-box.visible { display: block; }
+
+/* ── Sep ── */
+.sep { height: 0.5px; background: var(--border); margin: 1rem 0; }
+.empty { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 13px; }
+.toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #1a1a1a; color: #fff; padding: 10px 18px; border-radius: var(--radius-sm); font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 999; }
+.toast.show { opacity: 1; }
+
+@media (max-width: 640px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { height: auto; position: relative; border-right: none; border-bottom: 0.5px solid var(--border); padding: 1rem; }
+  .sidebar-stats { display: none; }
+  .nav-item { display: inline-flex; width: auto; }
+  .main { padding: 1rem; }
+  .stat-grid { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="logo">Work Tracker</div>
+  <div class="logo-sub">Daily report & planner</div>
+
+  <button class="nav-item active" onclick="sw('today')">
+    <span class="nav-icon">📋</span> Today's tasks
+  </button>
+  <button class="nav-item" onclick="sw('report')">
+    <span class="nav-icon">📝</span> Daily report
+  </button>
+  <button class="nav-item" onclick="sw('tomorrow')">
+    <span class="nav-icon">🗓️</span> Plan tomorrow
+  </button>
+  <button class="nav-item" onclick="sw('history')">
+    <span class="nav-icon">📚</span> History log
+  </button>
+  <a class="nav-item" href="/interview" style="text-decoration:none;margin-top:8px;border-top:0.5px solid var(--border);padding-top:12px">
+    <span class="nav-icon">🎤</span> Interview coach
+  </a>
+  <a class="nav-item" href="/" style="text-decoration:none;margin-top:8px;border-top:0.5px solid var(--border);padding-top:12px;color:var(--red);">
+    <span class="nav-icon">⬅️</span> Back to APU DPR
+  </a>
+
+  <div class="sidebar-stats">
+    <div class="sidebar-stat">
+      <span class="sidebar-stat-label">Days logged</span>
+      <span class="sidebar-stat-value" id="sb-reports">{{ total_reports }}</span>
+    </div>
+    <div class="sidebar-stat">
+      <span class="sidebar-stat-label">Total tasks</span>
+      <span class="sidebar-stat-value" id="sb-tasks">{{ total_tasks }}</span>
+    </div>
+    <div class="sidebar-stat">
+      <span class="sidebar-stat-label">Today done</span>
+      <span class="sidebar-stat-value" id="sb-today-done">—</span>
+    </div>
+    <div class="streak-pill">
+      <div class="streak-dot"></div>
+      <span id="sb-streak">{{ streak }}</span> day streak
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main class="main">
+
+<!-- TODAY -->
+<div class="section active" id="sec-today">
+  <div class="page-title">Today's work</div>
+  <div class="page-sub" id="today-sub"></div>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">Done</div></div>
+    <div class="stat"><div class="stat-n" id="s-prog">0</div><div class="stat-l">In progress</div></div>
+    <div class="stat"><div class="stat-n" id="s-blk">0</div><div class="stat-l">Blocked</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Add task</div>
+    <input type="text" id="new-task" placeholder="What did you work on?" />
+    <div class="form-row" style="margin-top:8px">
+      <select id="new-status">
+        <option value="done">✅ Done</option>
+        <option value="progress">🔄 In progress</option>
+        <option value="blocked">🚫 Blocked</option>
+        <option value="pending">⏳ Pending</option>
+      </select>
+      <select id="new-priority">
+        <option value="high">🔴 High</option>
+        <option value="med" selected>🟡 Medium</option>
+        <option value="low">🟢 Low</option>
+      </select>
+      <button class="btn primary" onclick="addTask()">Add</button>
+    </div>
+    <label>Notes / blockers (optional)</label>
+    <textarea id="new-note" style="min-height:44px" placeholder="Any details, blockers, or context…"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Task list</div>
+    <div id="task-list"><div class="empty">No tasks yet. Add what you worked on above.</div></div>
+  </div>
+
+  <div class="btn-row" style="justify-content:flex-end">
+    <button class="btn" onclick="autoFillReport()">Auto-fill report ↗</button>
+    <button class="btn primary" onclick="sw('report')">Write report</button>
+  </div>
+</div>
+
+<!-- DAILY REPORT -->
+<div class="section" id="sec-report">
+  <div class="page-title">Daily report</div>
+  <div class="page-sub">What happened today — your work log</div>
+  <div class="card">
+    <label>Report date</label>
+    <input type="date" id="rpt-date" style="width:180px" />
+    <div class="sep"></div>
+    <label>What I accomplished today</label>
+    <textarea id="rpt-done" placeholder="Features built, bugs fixed, PRs merged, tasks completed…" style="min-height:90px"></textarea>
+    <label>What is currently going on / status</label>
+    <textarea id="rpt-going" placeholder="Ongoing work, where things stand right now, what's in progress…" style="min-height:72px"></textarea>
+    <label>Blockers or challenges</label>
+    <textarea id="rpt-blockers" placeholder="Anything blocking you, dependencies on teammates, issues faced…"></textarea>
+    <label>What I learned today</label>
+    <textarea id="rpt-learn" placeholder="New concept, tool, approach, or insight gained today…"></textarea>
+    <label>How was today?</label>
+    <div class="mood-row">
+      <button class="mood-btn" onclick="setMood(this,'great')">😄 Great</button>
+      <button class="mood-btn" onclick="setMood(this,'good')">🙂 Good</button>
+      <button class="mood-btn" onclick="setMood(this,'okay')">😐 Okay</button>
+      <button class="mood-btn" onclick="setMood(this,'rough')">😓 Rough</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn primary" onclick="saveReport()">Save report</button>
+      <button class="btn" onclick="aiSummarize()">AI summarize ↗</button>
+      <button class="btn" onclick="sw('tomorrow')">Plan tomorrow →</button>
+    </div>
+    <div class="ai-box" id="ai-report-box"></div>
+  </div>
+</div>
+
+<!-- PLAN TOMORROW -->
+<div class="section" id="sec-tomorrow">
+  <div class="page-title">Plan for tomorrow</div>
+  <div class="page-sub">Set your tasks, focus, and prep before you log off</div>
+  <div class="card">
+    <label>Date</label>
+    <input type="date" id="plan-date" style="width:180px" />
+    <div class="sep"></div>
+    <div class="card-title" style="margin-bottom:8px">Tasks for tomorrow</div>
+    <div id="plan-tasks"></div>
+    <button class="btn sm" onclick="addPlanTask()" style="margin-top:4px">+ Add task</button>
+    <div class="sep"></div>
+    <label>Top priority / main focus for the day</label>
+    <input type="text" id="plan-focus" placeholder="The ONE most important thing to get done tomorrow…" />
+    <label>Preparation needed before starting</label>
+    <textarea id="plan-prep" placeholder="What to read, set up, or review before starting work tomorrow…"></textarea>
+    <label>Interview / learning prep topic</label>
+    <textarea id="plan-interview" placeholder="HVAC concept, system design, project question, or MEP estimation practice…"></textarea>
+    <label>Meetings or calls scheduled</label>
+    <textarea id="plan-meetings" placeholder="Standup, calls, reviews, demos…" style="min-height:48px"></textarea>
+    <div class="btn-row">
+      <button class="btn primary" onclick="savePlan()">Save plan</button>
+      <button class="btn" onclick="aiPlanSuggest()">AI suggest ↗</button>
+    </div>
+    <div class="ai-box" id="ai-plan-box"></div>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="section" id="sec-history">
+  <div class="page-title">History log</div>
+  <div class="page-sub">All your daily reports and plans</div>
+  <div class="stat-grid" style="margin-bottom:1.25rem">
+    <div class="stat"><div class="stat-n" id="h-days">{{ total_reports }}</div><div class="stat-l">Days logged</div></div>
+    <div class="stat"><div class="stat-n" id="h-tasks">{{ total_tasks }}</div><div class="stat-l">Total tasks</div></div>
+    <div class="stat"><div class="stat-n" id="h-streak">{{ streak }}</div><div class="stat-l">Streak</div></div>
+  </div>
+  <div id="history-list"><div class="empty">Loading…</div></div>
+</div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function statusLabel(s) { return {done:'Done',progress:'In progress',blocked:'Blocked',pending:'Pending'}[s]||s; }
+const TODAY = new Date().toISOString().split('T')[0];
+const TOMORROW = (() => { const d = new Date(); d.setDate(d.getDate()+1); return d.toISOString().split('T')[0]; })();
+
+document.getElementById('today-sub').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('rpt-date').value = TODAY;
+document.getElementById('plan-date').value = TOMORROW;
+
+let mood = '';
+let tasks = [];
+
+// ── Navigation ──
+function sw(name) {
+  document.querySelectorAll('.nav-item').forEach((b,i) => b.classList.toggle('active', ['today','report','tomorrow','history'][i]===name));
+  document.querySelectorAll('.section').forEach((s,i) => s.classList.toggle('active', ['today','report','tomorrow','history'][i]===name));
+  if(name==='history') loadHistory();
+  if(name==='report') loadReport();
+  if(name==='tomorrow') loadPlan();
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── Tasks ──
+async function loadTasks() {
+  const r = await fetch('/api/tasks?date='+TODAY);
+  tasks = await r.json();
+  renderTasks(); updateStats();
+}
+
+function renderTasks() {
+  const el = document.getElementById('task-list');
+  if (!tasks.length) { el.innerHTML = '<div class="empty">No tasks yet.</div>'; return; }
+  el.innerHTML = tasks.map(t => `
+    <div class="task-item">
+      <div class="task-check ${t.status==='done'?'done':''}" onclick="toggleTask(${t.id},'${t.status}')">${t.status==='done'?'✓':''}</div>
+      <div class="pdot ${t.priority}"></div>
+      <div class="task-body">
+        <div class="task-text ${t.status==='done'?'done':''}">${t.text}<span class="badge ${t.status}">${statusLabel(t.status)}</span></div>
+        ${t.note ? `<div class="task-note">${t.note}</div>` : ''}
+      </div>
+      <button class="btn danger-sm" onclick="deleteTask(${t.id})">×</button>
+    </div>`).join('');
+}
+
+function updateStats() {
+  document.getElementById('s-done').textContent = tasks.filter(t=>t.status==='done').length;
+  document.getElementById('s-prog').textContent = tasks.filter(t=>t.status==='progress').length;
+  document.getElementById('s-blk').textContent = tasks.filter(t=>t.status==='blocked').length;
+  document.getElementById('sb-today-done').textContent = tasks.filter(t=>t.status==='done').length;
+}
+
+async function addTask() {
+  const text = document.getElementById('new-task').value.trim();
+  if (!text) return;
+  await fetch('/api/tasks', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    text, status: document.getElementById('new-status').value,
+    priority: document.getElementById('new-priority').value,
+    note: document.getElementById('new-note').value.trim(), work_date: TODAY
+  })});
+  document.getElementById('new-task').value = '';
+  document.getElementById('new-note').value = '';
+  toast('Task added');
+  loadTasks();
+}
+document.getElementById('new-task').addEventListener('keydown', e => { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addTask();} });
+
+async function toggleTask(id, status) {
+  const newStatus = status==='done' ? 'progress' : 'done';
+  await fetch('/api/tasks/'+id, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status:newStatus}) });
+  loadTasks();
+}
+
+async function deleteTask(id) {
+  await fetch('/api/tasks/'+id, { method:'DELETE' });
+  toast('Task removed');
+  loadTasks();
+}
+
+// ── Report ──
+async function loadReport() {
+  const r = await fetch('/api/report?date='+TODAY);
+  const data = await r.json();
+  if (data) {
+    document.getElementById('rpt-done').value = data.accomplished || '';
+    document.getElementById('rpt-going').value = data.going_on || '';
+    document.getElementById('rpt-blockers').value = data.blockers || '';
+    document.getElementById('rpt-learn').value = data.learnings || '';
+    if(data.mood) { mood = data.mood; document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase().includes(data.mood))); }
+  }
+}
+
+function setMood(el, m) { mood = m; document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+
+function autoFillReport() {
+  document.getElementById('rpt-done').value = tasks.filter(t=>t.status==='done').map(t=>t.text).join(', ') || '';
+  document.getElementById('rpt-going').value = tasks.filter(t=>t.status==='progress').map(t=>t.text).join(', ') || '';
+  document.getElementById('rpt-blockers').value = tasks.filter(t=>t.status==='blocked').map(t=>t.text + (t.note?' — '+t.note:'')).join(', ') || '';
+  sw('report');
+}
+
+async function saveReport() {
+  const d = document.getElementById('rpt-date').value;
+  await fetch('/api/report', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    report_date: d,
+    accomplished: document.getElementById('rpt-done').value,
+    going_on: document.getElementById('rpt-going').value,
+    blockers: document.getElementById('rpt-blockers').value,
+    learnings: document.getElementById('rpt-learn').value,
+    mood
+  })});
+  toast('Report saved for ' + d);
+  loadStats();
+}
+
+async function aiSummarize() {
+  const box = document.getElementById('ai-report-box');
+  box.textContent = 'Generating summary…'; box.classList.add('visible');
+  try {
+    const r = await fetch('/api/ai/summarize', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      accomplished: document.getElementById('rpt-done').value,
+      going_on: document.getElementById('rpt-going').value,
+      blockers: document.getElementById('rpt-blockers').value,
+      learnings: document.getElementById('rpt-learn').value, mood
+    })});
+    const d = await r.json();
+    box.textContent = d.summary;
+  } catch(e) { box.textContent = 'Could not generate. Please try again.'; }
+}
+
+// ── Plan ──
+async function loadPlan() {
+  const r = await fetch('/api/plan?date='+TOMORROW);
+  const data = await r.json();
+  if (data) {
+    document.getElementById('plan-focus').value = data.focus || '';
+    document.getElementById('plan-prep').value = data.prep || '';
+    document.getElementById('plan-interview').value = data.interview || '';
+    document.getElementById('plan-meetings').value = data.meetings || '';
+    const wrap = document.getElementById('plan-tasks');
+    wrap.innerHTML = '';
+    (data.tasks||[]).forEach(t => addPlanTask(t.text, t.priority));
+  }
+}
+
+function addPlanTask(text='', priority='med') {
+  const wrap = document.getElementById('plan-tasks');
+  const row = document.createElement('div');
+  row.className = 'plan-row';
+  row.innerHTML = `<input type="text" class="plan-task-input" placeholder="Task for tomorrow…" value="${text}" />
+    <select class="plan-priority">
+      <option value="high" ${priority==='high'?'selected':''}>🔴 High</option>
+      <option value="med" ${priority==='med'?'selected':''}>🟡 Med</option>
+      <option value="low" ${priority==='low'?'selected':''}>🟢 Low</option>
+    </select>
+    <button class="btn danger-sm" onclick="this.closest('.plan-row').remove()">×</button>`;
+  wrap.appendChild(row);
+}
+
+async function savePlan() {
+  const planTasks = Array.from(document.querySelectorAll('.plan-task-input'))
+    .map(i => ({ text: i.value.trim(), priority: i.closest('.plan-row').querySelector('.plan-priority').value }))
+    .filter(t => t.text);
+  const d = document.getElementById('plan-date').value;
+  await fetch('/api/plan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+    plan_date: d, tasks: planTasks,
+    focus: document.getElementById('plan-focus').value,
+    prep: document.getElementById('plan-prep').value,
+    interview: document.getElementById('plan-interview').value,
+    meetings: document.getElementById('plan-meetings').value
+  })});
+  toast('Plan saved for ' + d);
+}
+
+async function aiPlanSuggest() {
+  const box = document.getElementById('ai-plan-box');
+  box.textContent = 'Building suggestions…'; box.classList.add('visible');
+  try {
+    const r = await fetch('/api/ai/plan', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      today_done: tasks.filter(t=>t.status==='done').map(t=>t.text).join(', '),
+      pending: tasks.filter(t=>t.status!=='done').map(t=>t.text).join(', '),
+      focus: document.getElementById('plan-focus').value,
+      interview: document.getElementById('plan-interview').value
+    })});
+    const d = await r.json();
+    box.textContent = d.suggestions;
+  } catch(e) { box.textContent = 'Could not generate. Please try again.'; }
+}
+
+// ── History ──
+async function loadHistory() {
+  const r = await fetch('/api/history');
+  const data = await r.json();
+  document.getElementById('h-days').textContent = data.total_reports;
+  document.getElementById('h-tasks').textContent = data.total_tasks;
+  document.getElementById('h-streak').textContent = data.streak;
+  document.getElementById('sb-streak').textContent = data.streak;
+  const el = document.getElementById('history-list');
+  if (!data.reports.length) { el.innerHTML = '<div class="empty">No reports yet. Save your first daily report.</div>'; return; }
+  el.innerHTML = data.reports.map(r => `
+    <div class="report-block ${r.has_plan?'has-plan':''}">
+      <div class="report-header">
+        <div class="report-date">${r.report_date}${r.mood?' · '+r.mood:''}</div>
+        <div class="report-meta">${r.done_count}/${r.total_tasks} tasks done</div>
+      </div>
+      ${r.accomplished ? `<div class="report-section">Accomplished</div><div class="report-body">${r.accomplished}</div>` : ''}
+      ${r.going_on ? `<div class="report-section">Going on</div><div class="report-body">${r.going_on}</div>` : ''}
+      ${r.blockers ? `<div class="report-section">Blockers</div><div class="report-body">${r.blockers}</div>` : ''}
+      ${r.learnings ? `<div class="report-section">Learned</div><div class="report-body">${r.learnings}</div>` : ''}
+    </div>`).join('');
+}
+
+async function loadStats() {
+  const r = await fetch('/api/stats');
+  const d = await r.json();
+  document.getElementById('sb-streak').textContent = d.streak;
+  document.getElementById('sb-reports').textContent = d.total_reports;
+  document.getElementById('sb-tasks').textContent = d.total_tasks;
+  document.getElementById('sb-today-done').textContent = d.today_done;
+}
+
+// ── Init ──
+loadTasks();
+loadStats();
+addPlanTask();
+</script>
+</body>
+</html>

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>APU CAD DB Tool</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --ink: #142033;
+      --muted: #647084;
+      --line: #d9e0ea;
+      --blue: #1464a5;
+      --green: #147a57;
+      --red: #b42318;
+      --amber: #9a6700;
+      --panel: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    header {
+      background: #10233b;
+      color: #fff;
+      padding: 18px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    header h1 { margin: 0; font-size: 22px; }
+    header a { color: #cfe3ff; text-decoration: none; font-size: 14px; }
+    main {
+      width: min(1220px, calc(100vw - 28px));
+      margin: 20px auto 34px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+    aside, section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    aside { padding: 16px; align-self: start; }
+    section { padding: 18px; margin-bottom: 16px; }
+    h2 { margin: 0 0 8px; font-size: 19px; }
+    h3 { margin: 18px 0 8px; font-size: 15px; }
+    p { margin: 0 0 12px; color: var(--muted); line-height: 1.45; }
+    label { display: block; font-weight: 700; margin: 12px 0 6px; }
+    input[type="file"], input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px;
+      font-size: 14px;
+      background: #fff;
+    }
+    button {
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 6px;
+      padding: 11px 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary { background: #40566f; }
+    button.good { background: var(--green); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      background: #fbfcfe;
+      border-radius: 7px;
+      padding: 12px;
+      min-height: 74px;
+    }
+    .metric b { display: block; font-size: 19px; margin-bottom: 5px; }
+    .metric span { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    pre {
+      margin: 12px 0 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0c1726;
+      color: #e7f0ff;
+      max-height: 420px;
+      overflow: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      padding: 9px;
+      vertical-align: top;
+    }
+    th { background: #eaf2fb; }
+    .tag {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      background: #eef4fb;
+      color: var(--blue);
+      margin: 2px;
+    }
+    .warn { color: var(--amber); font-weight: 700; }
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      header { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>APU CAD DB Tool</h1>
+    <a href="/app.html">Back to DPR App</a>
+  </header>
+  <main>
+    <aside>
+      <h2>Rules Active</h2>
+      <p>Upload DWG/DXF and the server reads CAD text, blocks and layers. This page then classifies DB names and protection item details.</p>
+      <span class="tag">STANDARD DB</span>
+      <span class="tag">FAB DB</span>
+      <span class="tag">500PAX DB</span>
+      <span class="tag">250PAX DB</span>
+      <span class="tag">MCB</span>
+      <span class="tag">RCBO</span>
+      <span class="tag">SP / DP / TP / FP</span>
+      <span class="tag">C Curve / D Curve</span>
+      <span class="tag">30mA / 100mA</span>
+      <h3>Direct DWG</h3>
+      <p class="warn">DXF works best. For remote DWG upload, Ubuntu needs Linux ODA File Converter (.deb/AppImage), LibreDWG, or CloudConvert. Windows ODA .exe cannot run on this Ubuntu server.</p>
+    </aside>
+    <div>
+      <section>
+        <h2>System Status</h2>
+        <p>Checks the remote server CAD tool configuration.</p>
+        <div class="actions">
+          <button onclick="checkStatus()">Check Remote Status</button>
+          <button class="secondary" onclick="clearOutput()">Clear</button>
+        </div>
+        <pre id="statusOut">Ready.</pre>
+      </section>
+      <section>
+        <h2>Upload Drawing</h2>
+        <p>Upload a `.dxf` drawing now. `.dwg` upload is accepted, but conversion depends on the server tool status above. If ODA trial on Windows is ready, convert DWG to DXF locally and upload DXF here.</p>
+        <form id="uploadForm">
+          <label>Drawing File</label>
+          <input type="file" name="file" accept=".dxf,.dwg,.txt" required>
+          <label>Drawing Scale</label>
+          <input type="number" name="drawingScale" value="1000" min="1" step="1">
+          <div class="actions">
+            <button class="good" type="submit">Upload + Analyze</button>
+          </div>
+        </form>
+      </section>
+      <section>
+        <h2>Summary</h2>
+        <div class="grid" id="metrics">
+          <div class="metric"><b>0</b><span>CAD Text Hits</span></div>
+          <div class="metric"><b>0</b><span>Normal DB</span></div>
+          <div class="metric"><b>0</b><span>Special DB</span></div>
+          <div class="metric"><b>0</b><span>Protection Items</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>Classified Items</h2>
+        <div id="tableWrap"><p>No drawing analyzed yet.</p></div>
+      </section>
+      <section>
+        <h2>Raw Server Result</h2>
+        <pre id="rawOut">Upload a drawing to see server response.</pre>
+      </section>
+    </div>
+  </main>
+  <script>
+    const statusOut = document.getElementById("statusOut");
+    const rawOut = document.getElementById("rawOut");
+    const tableWrap = document.getElementById("tableWrap");
+    const metrics = document.getElementById("metrics");
+
+    function norm(v) {
+      return String(v || "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim().toUpperCase();
+    }
+    function textOf(item) {
+      if (!item || typeof item !== "object") return String(item || "");
+      return [item.name, item.text, item.description, item.layer, item.category, item.blockName, item.type]
+        .filter(Boolean).join(" ");
+    }
+    function classify(text) {
+      const t = norm(text);
+      const hasDb = /\b(DB|D B|DISTRIBUTION BOARD)\b/.test(t);
+      const is500 = /\b500\s*PAX\b/.test(t) && hasDb;
+      const is250 = /\b250\s*PAX\b/.test(t) && hasDb;
+      const isFab = /\b(FAB|FABRICATED|FABRICATION)\b/.test(t) && hasDb;
+      const isRcbo = /\b(RCBO|RCCB|ELCB)\b/.test(t);
+      const isMcb = /\bMCB\b/.test(t);
+      let type = "OTHER";
+      if (is500) type = "500PAX DB";
+      else if (is250) type = "250PAX DB";
+      else if (isFab) type = "FABRICATED DB";
+      else if (hasDb && !isMcb && !isRcbo) type = "STANDARD DB";
+      else if (isRcbo) type = "RCBO / RCCB";
+      else if (isMcb) type = "OUTGOING MCB";
+      const rating = (t.match(/\b\d+(?:\.\d+)?\s*A\b/) || [""])[0].replace(/\s+/g, "");
+      const pole = (t.match(/\b(SP|DP|TP|FP|1P|2P|3P|4P|TPN)\b/) || [""])[0];
+      const curveRaw = (t.match(/\b([BCD])\s*(CURVE|CURVER|TYPE)?\b/) || [""])[1] || "";
+      const curve = curveRaw ? curveRaw + " Curve" : "";
+      const sensitivity = (t.match(/\b(30|100|300)\s*M\s*A\b|\b(30|100|300)\s*MA\b/) || []).filter(Boolean)[1] || "";
+      const way = (t.match(/\b\d+\s*(WAY|W)\b/) || [""])[0].replace(/\s+/g, "");
+      return { type, rating, pole, curve, sensitivity: sensitivity ? sensitivity + "mA" : "", way };
+    }
+    function collectItems(result) {
+      const out = [];
+      function walk(value, path) {
+        if (!value) return;
+        if (Array.isArray(value)) {
+          value.forEach((v, i) => walk(v, path + "." + i));
+          return;
+        }
+        if (typeof value === "object") {
+          const label = textOf(value);
+          if (label && /(DB|MCB|RCBO|RCCB|PAX|FAB|TPN|SPN)/i.test(label)) {
+            out.push({ source: path, raw: value, label, cls: classify(label) });
+          }
+          Object.keys(value).forEach(k => {
+            if (["raw", "preview"].includes(k)) return;
+            walk(value[k], path ? path + "." + k : k);
+          });
+        }
+      }
+      walk(result, "result");
+      const seen = new Set();
+      return out.filter(item => {
+        const key = item.label + "|" + item.cls.type;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return item.cls.type !== "OTHER" || item.cls.rating || item.cls.way;
+      }).slice(0, 300);
+    }
+    function render(items, result) {
+      const normal = items.filter(i => i.cls.type === "STANDARD DB").length;
+      const special = items.filter(i => ["FABRICATED DB", "500PAX DB", "250PAX DB"].includes(i.cls.type)).length;
+      const protection = items.filter(i => ["OUTGOING MCB", "RCBO / RCCB"].includes(i.cls.type)).length;
+      metrics.innerHTML = `
+        <div class="metric"><b>${items.length}</b><span>CAD Text Hits</span></div>
+        <div class="metric"><b>${normal}</b><span>Normal DB</span></div>
+        <div class="metric"><b>${special}</b><span>Special DB</span></div>
+        <div class="metric"><b>${protection}</b><span>Protection Items</span></div>`;
+      if (!items.length) {
+        tableWrap.innerHTML = "<p>No DB/MCB/RCBO/FAB/PAX items found in parsed result.</p>";
+        return;
+      }
+      tableWrap.innerHTML = `<table>
+        <thead><tr><th>Type</th><th>Text / Block</th><th>Rating</th><th>Pole</th><th>Curve</th><th>mA</th><th>Way</th></tr></thead>
+        <tbody>${items.map(i => `<tr>
+          <td>${escapeHtml(i.cls.type)}</td>
+          <td>${escapeHtml(i.label)}</td>
+          <td>${escapeHtml(i.cls.rating)}</td>
+          <td>${escapeHtml(i.cls.pole)}</td>
+          <td>${escapeHtml(i.cls.curve)}</td>
+          <td>${escapeHtml(i.cls.sensitivity)}</td>
+          <td>${escapeHtml(i.cls.way)}</td>
+        </tr>`).join("")}</tbody>
+      </table>`;
+    }
+    function escapeHtml(v) {
+      return String(v || "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    async function checkStatus() {
+      statusOut.textContent = "Checking...";
+      try {
+        const res = await fetch("/api/cad-tools/status", { cache: "no-store" });
+        const data = await res.json();
+        statusOut.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        statusOut.textContent = "Status error: " + err.message;
+      }
+    }
+    function clearOutput() {
+      statusOut.textContent = "Ready.";
+      rawOut.textContent = "Upload a drawing to see server response.";
+      tableWrap.innerHTML = "<p>No drawing analyzed yet.</p>";
+    }
+    document.getElementById("uploadForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      rawOut.textContent = "Uploading and analyzing...";
+      tableWrap.innerHTML = "<p>Running CAD parser...</p>";
+      try {
+        const form = new FormData(event.currentTarget);
+        const res = await fetch("/api/cad-upload-parse", { method: "POST", body: form });
+        const data = await res.json();
+        rawOut.textContent = JSON.stringify(data, null, 2);
+        render(collectItems(data), data);
+      } catch (err) {
+        rawOut.textContent = "Upload error: " + err.message;
+      }
+    });
+    checkStatus();
+  </script>
+</body>
+</html>

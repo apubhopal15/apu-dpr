@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEP Master Resource Planner</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --surface: #111111;
+            --surface2: #1a1a1a;
+            --border: #333333;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --accent: #2563eb;
+            --accent-hover: #3b82f6;
+            --accent-glow: rgba(37, 99, 235, 0.4);
+            --red: #ef4444;
+            --green: #10b981;
+            --yellow: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        
+        header { padding: 20px 40px; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+        .logo-icon { width: 28px; height: 28px; background: linear-gradient(135deg, var(--accent), #8b5cf6); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 0 15px var(--accent-glow); }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-link { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .nav-link:hover { color: #fff; }
+
+        .container { padding: 40px; max-width: 1700px; margin: 0 auto; width: 100%; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+        
+        .header-content { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+        .title h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; letter-spacing: -1px; }
+        .title p { color: var(--muted); font-size: 14px; max-width: 700px; line-height: 1.5; }
+        
+        .btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 10px 20px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn:hover { background: #222; border-color: #444; }
+        .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px var(--accent-glow); }
+        .btn.primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn.outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn.outline:hover { background: rgba(37,99,235,0.1); }
+        
+        .filters { display: flex; gap: 12px; align-items: center; background: var(--surface); padding: 16px; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; }
+        .filter-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 200px; }
+        .filter-group label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 13px; outline: none; transition: 0.2s; width: 100%; }
+        input:focus, select:focus { border-color: var(--accent); }
+        
+        .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; position: relative; overflow: hidden; }
+        .stat-card.alert { border-color: rgba(239, 68, 68, 0.5); }
+        .stat-card.alert::after { background: linear-gradient(90deg, var(--red), transparent); }
+        .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--accent), transparent); opacity: 0.5; }
+        .stat-title { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .stat-val { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 700; color: #fff; }
+        .stat-sub { font-size: 12px; color: var(--accent); margin-top: 4px; font-weight: 500; }
+
+        .chart-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 0px; display: none; }
+        .chart-wrapper { position: relative; height: 320px; width: 100%; }
+
+        .chart-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 24px; display: none; }
+        .chart-wrapper { position: relative; height: 320px; width: 100%; }
+        .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; flex: 1; display: flex; flex-direction: column; }
+        .table-scroll { overflow-y: auto; max-height: calc(100vh - 380px); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th { position: sticky; top: 0; background: #151515; color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); z-index: 10; white-space: nowrap; }
+        td { padding: 12px 16px; border-bottom: 1px solid #1f1f1f; font-size: 13px; vertical-align: middle; }
+        tr:hover td { background: #1a1a1a; }
+        
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; font-family: 'JetBrains Mono'; text-transform: uppercase;}
+        
+        .status-received { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+        .status-pending { background: rgba(245, 158, 11, 0.15); color: var(--yellow); border: 1px solid rgba(245,158,11,0.3); }
+        .status-expired { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); animation: pulse-red 2s infinite; }
+        
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; box-shadow: 0 0 8px rgba(239,68,68,0.5); } }
+
+        .date-input { width: 120px; padding: 6px 8px; font-size: 11px; background: #000; }
+        .calc-col { background: rgba(37, 99, 235, 0.03); }
+        
+        .norm-tag { font-size: 11px; color: var(--muted); display: block; margin-top: 4px; }
+        .info-icon { display: inline-flex; width: 14px; height: 14px; background: #333; color: #fff; border-radius: 50%; font-size: 10px; align-items: center; justify-content: center; cursor: help; margin-left: 4px; }
+        
+        .action-icon { cursor: pointer; padding: 4px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; background: #222; border: 1px solid #333; transition: 0.2s; font-size: 12px; margin-right: 4px; }
+        .action-icon:hover { background: #333; }
+        .action-icon.whatsapp:hover { background: #075e54; color: #fff; border-color: #25d366; }
+        .action-icon.email:hover { background: var(--accent); color: #fff; border-color: var(--accent-hover); }
+
+        .loader { display: none; margin: 40px auto; width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Modal styling */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; }
+        .modal { background: var(--surface); border: 1px solid var(--border); padding: 24px; border-radius: 12px; width: 100%; max-width: 600px; max-height: 90vh; display: flex; flex-direction: column; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .modal-body { overflow-y: auto; flex: 1; }
+        .modal textarea { width: 100%; height: 250px; background: #000; font-family: 'JetBrains Mono'; font-size: 12px; padding: 12px; resize: none; margin-bottom: 16px; border-color: var(--border); color: #ccc;}
+        .close-btn { background: transparent; border: none; color: var(--muted); cursor: pointer; font-size: 20px; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">PR</div>
+            Master Resource Planner
+        </div>
+        <div class="nav-links">
+            <a href="/productivity.html" class="nav-link" style="color: var(--green); font-weight: 600;">📋 Daily Planner</a>
+            <a href="/" class="nav-link">← Return to Dashboard</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="header-content">
+            <div class="title">
+                <h1>Advanced Resource Analytics</h1>
+                <p>High-level Manpower Loading Histogram and Cumulative S-Curve for Directors., resource allocation, and material tracking for perfect site execution.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn outline" onclick="openNormsModal()">📚 Master Norms</button>
+                <button class="btn primary" style="background: var(--green); border-color: var(--green); box-shadow: 0 4px 12px rgba(16,185,129,0.4);" onclick="exportLookahead()">📅 7-Day Target Export</button>
+                <button class="btn primary" onclick="exportToExcel()">↓ Full Master Plan</button>
+            </div>
+        </div>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label>Filter by Section</label>
+                <select id="sectionFilter" onchange="renderTable()">
+                    <option value="ALL">All Sections (Entire Project)</option>
+                    <option value="ELECTRICAL">Electrical</option>
+                    <option value="PHE">Plumbing / PHE</option>
+                    <option value="FIRE">Fire Fighting</option>
+                    <option value="HVAC">HVAC</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Filter Material Status</label>
+                <select id="statusFilter" onchange="renderTable()">
+                    <option value="ALL">All Materials</option>
+                    <option value="EXPIRED">🚨 Expired / Overdue</option>
+                    <option value="PENDING">⏳ Pending Delivery</option>
+                    <option value="RECEIVED">✅ Received</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Global Material Proposed Date</label>
+                <input type="date" id="globalStart" onchange="applyGlobalDates()">
+            </div>
+            <div class="filter-group">
+                <label>Global Schedule Finish Date</label>
+                <input type="date" id="globalEnd" onchange="applyGlobalDates()">
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Pending BOQ Items</div>
+                <div class="stat-val" id="statPending">0</div>
+                <div class="stat-sub">Items with Balance Work</div>
+            </div>
+            <div class="stat-card alert">
+                <div class="stat-title" style="color: var(--red);">Overdue Materials</div>
+                <div class="stat-val" style="color: var(--red);" id="statOverdue">0</div>
+                <div class="stat-sub" style="color: var(--red);">Items past delivery date</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Total Balance Qty</div>
+                <div class="stat-val" id="statQty">0</div>
+                <div class="stat-sub">Across selected section</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Total Mandays Reqd</div>
+                <div class="stat-val" id="statMandays">0</div>
+                <div class="stat-sub">Based on Norms Formula</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Peak Daily Labour</div>
+                <div class="stat-val" id="statLabour">0</div>
+                <div class="stat-sub">Average Men Required / Day</div>
+            </div>
+        </div>
+
+        <div class="chart-container" id="mainChartContainer">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <div>
+                    <h3 style="font-size: 15px; font-weight: 600; color: #fff;">Manpower Loading Histogram & Cumulative S-Curve</h3>
+                    <p style="font-size: 11px; color: var(--muted); margin-top: 4px;">Dynamic resource levelling generated from Master MEP Productivity Norms</p>
+                </div>
+                <div class="badge status-received">Analytics Engine Active</div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="manpowerChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <div class="table-scroll">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th style="width: 20%;">BOQ Item / Description</th>
+                            <th>Bal. Qty</th>
+                            <th>Unit</th>
+                            <th>Subcontractor</th>
+                            <th>Target Start</th>
+                            <th>Target Finish</th>
+                            <th class="calc-col">Lead Time</th>
+                            <th class="calc-col">Mat. Order Date</th>
+                            <th>Mat. Status</th>
+                            <th class="calc-col">Work Days</th>
+                            <th class="calc-col">Daily Target Qty</th>
+                            <th class="calc-col">Req. Labour/Day</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Content -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="loader" id="loader"></div>
+    </div>
+
+    <!-- Vendor Email Modal -->
+    <div class="modal-overlay" id="emailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Generate Vendor Letter / Message</h2>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <label style="font-size:11px; color:var(--muted); margin-bottom:8px; display:block;">Copy and paste this directly to Email or WhatsApp:</label>
+                <textarea id="vendorMessage"></textarea>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn primary" style="flex:1;" onclick="copyMessage()">📋 Copy to Clipboard</button>
+                    <button class="btn outline" style="flex:1;" onclick="openWhatsApp()">💬 Send via WhatsApp</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Master Norms Modal -->
+    <div class="modal-overlay" id="normsModal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h2>📚 Master Productivity Norms (<span id="normCount"></span>)</h2>
+                <button class="close-btn" onclick="closeNormsModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <label style="font-size:11px; color:var(--accent); margin-bottom:12px; display:block;">Extracted from your provided 'PRODUCTIVITY NORMS MEP.docx'</label>
+                <table style="width: 100%;">
+                    <thead>
+                        <tr>
+                            <th>Activity / Category</th>
+                            <th>Keywords (Auto-Match)</th>
+                            <th>Productivity Rate</th>
+                            <th>Unit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="normsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Productivity Norms Engine
+        const NORMS = [
+            { keys: ["duct", "ducting"], rate: 1.35, unit: "Sqm/man/day", activity: "Ducting" },
+            { keys: ["insulation", "thermal", "nitrile"], rate: 3, unit: "Sqm/man/day", activity: "Duct Insulation" },
+            { keys: ["vav"], rate: 3, unit: "Nos/man/day", activity: "VAV" },
+            { keys: ["ecv"], rate: 2, unit: "Nos/man/day", activity: "ECV" },
+            { keys: ["flexible duct", "flex duct"], rate: 1, unit: "Nos/man/day", activity: "Flexible Duct" },
+            { keys: ["plenum"], rate: 1, unit: "Nos/man/day", activity: "Plenum Box" },
+            { keys: ["msfd", "fire damper", "fd"], rate: 2, unit: "Nos/man/day", activity: "Fire Damper" },
+            { keys: ["vcd", "volume control"], rate: 1, unit: "Nos/man/day", activity: "VCD" },
+            { keys: ["grill", "diffuser", "register", "sad", "rad"], rate: 6, unit: "Nos/man/day", activity: "Grills/Diffusers" },
+            { keys: ["linear slot", "lsd"], rate: 6, unit: "Rm/man/day", activity: "LSD" },
+            { keys: ["chilled water pipe", "chw pipe", "ms pipe", "black steel"], rate: 4, unit: "Rm/man/day", activity: "CHW Pipe" },
+            { keys: ["chw insulation", "pipe insulation"], rate: 15, unit: "Rm/man/day", activity: "Pipe Insulation" },
+            { keys: ["valve package", "ahu valve", "fcu valve"], rate: 1.5, unit: "Nos/man/day", activity: "Valve Pkg" },
+            { keys: ["water supply", "ppr", "cpvc", "upvc", "domestic water"], rate: 5, unit: "Rm/man/day", activity: "Water Pipe" },
+            { keys: ["drain", "pvc drain", "soil pipe", "waste pipe"], rate: 3, unit: "Rm/man/day", activity: "Drain Pipe" },
+            { keys: ["conduit", "pvc pipe", "ms conduit"], rate: 16, unit: "Rm/man/day", activity: "Conduit" },
+            { keys: ["wire", "wiring", "cable 1.5", "cable 2.5", "cable 4", "cable 6", "sqmm"], rate: 35, unit: "Rm/man/day", activity: "Wiring" },
+            { keys: ["cable tray", "ladder", "raceway"], rate: 5.5, unit: "Rm/man/day", activity: "Cable Tray" },
+            { keys: ["trunking"], rate: 9, unit: "Sqm/man/day", activity: "Trunking" },
+            { keys: ["db", "distribution board", "smdb", "panel", "mcc"], rate: 1, unit: "Nos/man/day", activity: "Panel/DB" },
+            { keys: ["termination", "gland", "lugs"], rate: 1, unit: "Nos/man/day", activity: "Termination" },
+            { keys: ["switch", "socket", "isolator", "receptacle", "point"], rate: 8, unit: "Nos/man/day", activity: "Accessories" },
+            { keys: ["light", "luminaire", "fixture", "led", "panel light"], rate: 8, unit: "Nos/man/day", activity: "Light Fitting" },
+            { keys: ["earthing", "earth pit", "earth station", "excavation"], rate: 0.5, unit: "Nos/man/day", activity: "Earthing/Civil" }
+        ];
+
+        let masterBOQ = {};
+        let progressData = {};
+        let processedItems = [];
+
+        // Initialization
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('globalStart').value = todayStr;
+        const nextMonth = new Date();
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        document.getElementById('globalEnd').value = nextMonth.toISOString().split('T')[0];
+
+        window.onload = loadData;
+
+        async function loadData() {
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('tableBody').innerHTML = '';
+            
+            try {
+                const resBOQ = await fetch('/api/boq');
+                if (!resBOQ.ok) throw new Error("Failed to load Master BOQ");
+                masterBOQ = await resBOQ.json();
+
+                const resProg = await fetch('/api/boqdata');
+                if (!resProg.ok) throw new Error("Failed to load Progress Data");
+                progressData = await resProg.json();
+
+                processData();
+            } catch (err) {
+                alert("Error loading system data: " + err.message);
+                console.error(err);
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+            }
+        }
+
+        function getNorm(desc) {
+            const lowerDesc = String(desc).toLowerCase();
+            for (let n of NORMS) {
+                if (n.keys.some(k => lowerDesc.includes(k))) return n;
+            }
+            return { rate: 1, unit: "Unit/man/day", activity: "General Labor", isFallback: true };
+        }
+
+        function determineStatus(proposedDateStr, isReceived) {
+            if (isReceived === 'Received') return 'RECEIVED';
+            if (!proposedDateStr) return 'PENDING';
+            const proposedDate = new Date(proposedDateStr);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            
+            if (proposedDate < today) return 'EXPIRED';
+            return 'PENDING';
+        }
+
+        function processData() {
+            processedItems = [];
+            
+            for (const id in masterBOQ) {
+                const item = masterBOQ[id];
+                const totalQty = parseFloat(item.qty) || 0;
+                
+                let doneQty = 0;
+                if (progressData[item.building] && progressData[item.building][item.srNo]) {
+                    const dates = progressData[item.building][item.srNo];
+                    for (const d in dates) doneQty += parseFloat(dates[d]) || 0;
+                }
+
+                const balanceQty = totalQty - doneQty;
+                
+                if (balanceQty > 0) {
+                    const norm = getNorm(item.desc);
+                    const matDate = item.deliveryDate || document.getElementById('globalStart').value;
+                    const status = determineStatus(matDate, item.materialStatus);
+                    
+                    processedItems.push({
+                        id: id,
+                        section: item.section || 'OTHER',
+                        desc: item.desc,
+                        unit: item.unit || '-',
+                        totalQty: totalQty,
+                        balanceQty: balanceQty,
+                        norm: norm,
+                        matDate: matDate,
+                        matStatus: status,
+                        endDate: document.getElementById('globalEnd').value,
+                        subcontractor: '',
+                        leadTime: 14,
+                        calcOrderDate: '',
+                        calcDays: 0,
+                        calcDailyQty: 0,
+                        calcMandays: 0,
+                        calcLabour: 0
+                    });
+                }
+            }
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            const filterSec = document.getElementById('sectionFilter').value;
+            const filterStat = document.getElementById('statusFilter').value;
+            let count = 0, totalBal = 0, totalMandays = 0, peakLabour = 0, overdueCount = 0;
+
+            processedItems.forEach((item, index) => {
+                item.matStatus = determineStatus(item.matDate, null); // recalculate status based on current UI input
+                
+                if (filterSec !== 'ALL' && item.section.toUpperCase() !== filterSec) return;
+                if (filterStat !== 'ALL' && item.matStatus !== filterStat) return;
+                
+                count++;
+                if (item.matStatus === 'EXPIRED') overdueCount++;
+                totalBal += item.balanceQty;
+
+                // Calculation Logic for Boss
+                const startMatDate = new Date(item.matDate);
+                const end = new Date(item.endDate);
+                
+                let days = Math.ceil((end - startMatDate) / (1000 * 60 * 60 * 24));
+                if (days < 1) days = 1; // Minimum 1 day
+                
+                item.calcDays = days;
+                item.calcDailyQty = item.balanceQty / days;
+                item.calcMandays = item.balanceQty / item.norm.rate;
+                item.calcLabour = item.calcMandays / days;
+
+                // Material Order Date Calculation (Start Date - Lead Time)
+                const orderDate = new Date(startMatDate);
+                orderDate.setDate(orderDate.getDate() - parseInt(item.leadTime || 0));
+                item.calcOrderDate = orderDate.toISOString().split('T')[0];
+
+                totalMandays += item.calcMandays;
+                peakLabour += item.calcLabour;
+
+                let statusHtml = '';
+                if (item.matStatus === 'RECEIVED') statusHtml = `<span class="badge status-received" style="cursor:pointer;" onclick="updateItemData(${index}, 'status', 'PENDING')" title="Click to mark Pending">✅ Received</span>`;
+                else statusHtml = `<span class="badge status-pending" style="cursor:pointer;" onclick="updateItemData(${index}, 'status', 'RECEIVED')" title="Click to mark Received">⏳ Pending</span>`;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span style="font-size:10px; font-weight:700; color:var(--muted);">${item.section}</span></td>
+                    <td title="${item.desc}">
+                        <div style="font-weight: 500; font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${item.desc}</div>
+                        <span class="norm-tag">Norm: ${item.norm.activity} (${item.norm.rate} ${item.norm.unit})</span>
+                    </td>
+                    <td class="mono" style="font-weight:700; color:var(--accent)">${item.balanceQty.toFixed(1)}</td>
+                    <td class="mono" style="font-size:11px;">${item.unit}</td>
+                    <td><input type="text" class="date-input" placeholder="Subcontractor" value="${item.subcontractor}" onchange="updateItemData(${index}, 'sub', this.value)" style="width:110px;"></td>
+                    <td><input type="date" class="date-input" value="${item.matDate}" onchange="updateItemData(${index}, 'start', this.value)"></td>
+                    <td><input type="date" class="date-input" value="${item.endDate}" onchange="updateItemData(${index}, 'end', this.value)"></td>
+                    <td class="calc-col"><div style="display:flex; align-items:center;"><input type="number" class="date-input mono" style="width:45px; margin-right:4px; padding:4px;" value="${item.leadTime}" onchange="updateItemData(${index}, 'lead', this.value)"></div></td>
+                    <td class="calc-col mono" style="${orderDate < new Date() && item.matStatus !== 'RECEIVED' ? 'color: var(--red); font-weight: bold;' : ''}">${item.calcOrderDate}</td>
+                    <td>${statusHtml}</td>
+                    <td class="calc-col mono">${days}</td>
+                    <td class="calc-col mono" style="font-weight: bold; color: #fff;">${item.calcDailyQty.toFixed(1)}</td>
+                    <td class="calc-col mono ${item.calcLabour > 10 ? 'res-high' : 'res-ok'}">${Math.ceil(item.calcLabour)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('statPending').textContent = count;
+            document.getElementById('statOverdue').textContent = overdueCount;
+            document.getElementById('statQty').textContent = totalBal.toLocaleString(undefined, {maximumFractionDigits:0});
+            document.getElementById('statMandays').textContent = Math.ceil(totalMandays).toLocaleString();
+            document.getElementById('statLabour').textContent = Math.ceil(peakLabour / (processedItems.length || 1) * count) || 0;
+        }
+
+        
+            renderChart();
+        }
+
+        let manpowerChart = null;
+        function renderChart() {
+            const chartContainer = document.getElementById('mainChartContainer');
+            if (processedItems.length === 0) {
+                chartContainer.style.display = 'none';
+                return;
+            }
+
+            const filterSec = document.getElementById('sectionFilter').value;
+            const filterStat = document.getElementById('statusFilter').value;
+            
+            const validItems = processedItems.filter(item => {
+                if (filterSec !== 'ALL' && item.section.toUpperCase() !== filterSec) return false;
+                if (filterStat !== 'ALL' && item.matStatus !== filterStat) return false;
+                return true;
+            });
+
+            if (validItems.length === 0) {
+                chartContainer.style.display = 'none';
+                return;
+            }
+            
+            chartContainer.style.display = 'block';
+
+            let minDate = new Date('2099-01-01');
+            let maxDate = new Date('2000-01-01');
+
+            validItems.forEach(item => {
+                const startMatDate = new Date(item.matDate);
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const effectiveStart = startMatDate > today ? startMatDate : today; 
+                const end = new Date(item.endDate);
+                
+                if (effectiveStart < minDate) minDate = new Date(effectiveStart);
+                if (end > maxDate) maxDate = new Date(end);
+            });
+
+            const dates = [];
+            const labourPerDay = [];
+            const cumulativeMandays = [];
+            
+            let currentDate = new Date(minDate);
+            let cumSum = 0;
+            const MAX_DAYS = 1000; 
+            let dayCount = 0;
+
+            while (currentDate <= maxDate && dayCount < MAX_DAYS) {
+                const dateStr = currentDate.toISOString().split('T')[0];
+                dates.push(dateStr);
+                
+                let dayLabour = 0;
+                validItems.forEach(item => {
+                    const startMatDate = new Date(item.matDate);
+                    const today = new Date();
+                    today.setHours(0,0,0,0);
+                    const effectiveStart = startMatDate > today ? startMatDate : today; 
+                    const end = new Date(item.endDate);
+                    
+                    if (currentDate >= effectiveStart && currentDate <= end) {
+                        dayLabour += item.calcLabour;
+                    }
+                });
+                
+                labourPerDay.push(dayLabour);
+                cumSum += dayLabour;
+                cumulativeMandays.push(cumSum);
+                
+                currentDate.setDate(currentDate.getDate() + 1);
+                dayCount++;
+            }
+
+            const ctx = document.getElementById('manpowerChart').getContext('2d');
+            if (manpowerChart) manpowerChart.destroy();
+            
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            
+            manpowerChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dates,
+                    datasets: [
+                        { label: 'Daily Labour Required', data: labourPerDay, backgroundColor: 'rgba(37, 99, 235, 0.7)', borderColor: '#2563eb', borderWidth: 1, borderRadius: 4, yAxisID: 'y', order: 2 },
+                        { label: 'Cumulative Mandays (S-Curve)', data: cumulativeMandays, type: 'line', borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', borderWidth: 3, pointRadius: 0, pointHoverRadius: 6, tension: 0.4, fill: true, yAxisID: 'y1', order: 1 }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: {size: 12} } }, tooltip: { backgroundColor: 'rgba(17, 17, 17, 0.95)', titleFont: { family: "'JetBrains Mono', monospace", size: 13 }, bodyFont: { family: "'JetBrains Mono', monospace", size: 12 }, borderColor: '#333', borderWidth: 1, padding: 12 } },
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false }, ticks: { maxTicksLimit: 15, maxRotation: 45, minRotation: 45 } },
+                        y: { type: 'linear', display: true, position: 'left', grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false }, title: { display: true, text: 'No. of Workers / Day', font: {size: 11, weight: '600'} }, beginAtZero: true },
+                        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Cumulative Mandays', font: {size: 11, weight: '600'} }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function updateItemData(index, type, val) {
+            if (type === 'start') processedItems[index].matDate = val;
+            if (type === 'end') processedItems[index].endDate = val;
+            if (type === 'lead') processedItems[index].leadTime = val;
+            if (type === 'sub') processedItems[index].subcontractor = val;
+            if (type === 'status') processedItems[index].matStatus = val;
+            renderTable();
+        }
+
+        function exportLookahead() {
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+
+            const lookaheadData = processedItems.filter(item => {
+                const start = new Date(item.matDate);
+                const end = new Date(item.endDate);
+                return (start <= nextWeek && end >= today);
+            }).map(item => ({
+                "Section": item.section,
+                "BOQ Item": item.desc,
+                "Subcontractor": item.subcontractor || 'Unassigned',
+                "Target Start": item.matDate,
+                "Target Finish": item.endDate,
+                "Balance Qty": item.balanceQty,
+                "Unit": item.unit,
+                "Daily Target Qty": parseFloat(item.calcDailyQty.toFixed(2)),
+                "Daily Labour Reqd": Math.ceil(item.calcLabour),
+                "Material Order By": item.calcOrderDate,
+                "Material Status": item.matStatus
+            }));
+
+            if (lookaheadData.length === 0) return alert("No activities scheduled for the next 7 days!");
+
+            const ws = XLSX.utils.json_to_sheet(lookaheadData);
+            ws['!cols'] = [{wch: 15}, {wch: 40}, {wch: 20}, {wch: 15}, {wch: 15}, {wch: 12}, {wch: 8}, {wch: 18}, {wch: 18}, {wch: 18}, {wch: 15}];
+            
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "7-Day Lookahead Plan");
+            XLSX.writeFile(wb, `7_Day_Lookahead_Target_${new Date().toISOString().split('T')[0]}.xlsx`);
+        }
+
+        function applyGlobalDates() {
+            const gs = document.getElementById('globalStart').value;
+            const ge = document.getElementById('globalEnd').value;
+            processedItems.forEach(item => {
+                item.matDate = gs;
+                item.endDate = ge;
+            });
+            renderTable();
+        }
+
+        // --- Vendor Communication ---
+        let currentLetterContent = "";
+        function openLetterModal(index) {
+            const item = processedItems[index];
+            const proposed = new Date(item.matDate).toDateString();
+            const delay = Math.floor((new Date() - new Date(item.matDate)) / (1000 * 60 * 60 * 24));
+            
+            const message = `URGENT: Material Delivery Delay Notification
+
+Dear Vendor / Supplier,
+
+This is to officially inform you that the delivery for the following material is OVERDUE by ${delay} days.
+
+Project Material Description: 
+${item.desc}
+
+Pending Quantity: ${item.balanceQty.toFixed(2)} ${item.unit}
+Agreed/Proposed Delivery Date: ${proposed}
+
+The delay in this material is directly impacting our project schedule and labour productivity planning. We require an immediate update on the dispatch status and a revised firm delivery timeline by today.
+
+Kindly expedite the delivery to avoid any commercial implications or project setbacks.
+
+Awaiting your urgent response.
+
+Regards,
+Project MEP Team
+(Sent via Primavera AI Planning System)`;
+
+            currentLetterContent = message;
+            document.getElementById('vendorMessage').value = message;
+            document.getElementById('emailModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('emailModal').style.display = 'none';
+        }
+
+        function copyMessage() {
+            navigator.clipboard.writeText(currentLetterContent).then(() => {
+                alert("Letter copied to clipboard! You can paste it in your Email.");
+            });
+        }
+
+        function openWhatsApp() {
+            const url = `https://wa.me/?text=${encodeURIComponent(currentLetterContent)}`;
+            window.open(url, '_blank');
+        }
+
+        // --- Norms Display Modal ---
+        function openNormsModal() {
+            document.getElementById('normCount').textContent = NORMS.length + " Rules";
+            const tbody = document.getElementById('normsBody');
+            tbody.innerHTML = '';
+            
+            NORMS.forEach(n => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 600; color: #fff;">${n.activity}</td>
+                    <td style="color: var(--muted); font-size: 11px;">${n.keys.join(', ')}</td>
+                    <td class="mono highlight" style="color: var(--accent);">${n.rate}</td>
+                    <td class="mono">${n.unit}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('normsModal').style.display = 'flex';
+        }
+
+        function closeNormsModal() {
+            document.getElementById('normsModal').style.display = 'none';
+        }
+
+        // --- Calculation Sheet for Boss ---
+        function exportCalculationSheet() {
+            const filterSec = document.getElementById('sectionFilter').value;
+            const dataToExport = processedItems.filter(item => filterSec === 'ALL' || item.section.toUpperCase() === filterSec).map(item => ({
+                "Activity / Item": item.desc,
+                "Balance Quantity (A)": item.balanceQty,
+                "Unit": item.unit,
+                "Norm Standard": item.norm.activity,
+                "Productivity Rate (B)": item.norm.rate,
+                "Rate Unit": item.norm.unit,
+                "Formula 1: Mandays": "A ÷ B",
+                "Total Mandays Reqd (C)": parseFloat(item.calcMandays.toFixed(2)),
+                "Material Delivery": item.matDate,
+                "Target Finish": item.endDate,
+                "Formula 2: Work Days": "Finish - Delivery",
+                "Available Work Days (D)": item.calcDays,
+                "Formula 3: Labour/Day": "C ÷ D",
+                "Daily Labour Reqd": Math.ceil(item.calcLabour)
+            }));
+
+            if (dataToExport.length === 0) return alert("No data available.");
+
+            const ws = XLSX.utils.json_to_sheet(dataToExport);
+            ws['!cols'] = [{wch: 40}, {wch: 18}, {wch: 8}, {wch: 15}, {wch: 20}, {wch: 15}, {wch: 18}, {wch: 22}, {wch: 15}, {wch: 15}, {wch: 22}, {wch: 22}, {wch: 22}, {wch: 18}];
+            
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Calculation Proof");
+            XLSX.writeFile(wb, `Boss_Labour_Calculation_Sheet_${filterSec}.xlsx`);
+        }
+
+        function exportToExcel() {
+            const filterSec = document.getElementById('sectionFilter').value;
+            const dataToExport = processedItems.filter(item => filterSec === 'ALL' || item.section.toUpperCase() === filterSec).map(item => ({
+                "Section": item.section,
+                "Description": item.desc,
+                "Balance Qty": item.balanceQty,
+                "Unit": item.unit,
+                "Norm": item.norm.activity,
+                "Material Delivery": item.matDate,
+                "Material Status": item.matStatus,
+                "Target Finish": item.endDate,
+                "Mandays Required": parseFloat(item.calcMandays.toFixed(2)),
+                "Daily Labour": Math.ceil(item.calcLabour)
+            }));
+
+            if (dataToExport.length === 0) return alert("No data available.");
+            const ws = XLSX.utils.json_to_sheet(dataToExport);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Resource Plan");
+            XLSX.writeFile(wb, `Primavera_Resource_Plan_${filterSec}.xlsx`);
+        }
+    </script>
+</body>
+</html>

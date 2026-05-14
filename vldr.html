@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>VLDR - Vendor Labour Deployment Details</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap');
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#1c2128;--border:#30363d;--accent:#f0a500;--text:#e6edf3;--muted:#8b949e;--green:#3fb950;--red:#f85149;--blue:#58a6ff;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;min-height:100vh;}
+header{position:sticky;top:0;z-index:10;background:var(--surface);border-bottom:2px solid var(--accent);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.brand{font-family:'IBM Plex Mono',monospace;font-weight:900;color:var(--accent);letter-spacing:.5px;}
+.sub{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+.top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;}
+main{max-width:1180px;margin:0 auto;padding:14px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+.card-header{font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:8px 10px;font-family:inherit;font-size:13px;outline:none;}
+textarea{resize:vertical;line-height:1.45;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px #f0a50025;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px;}
+.btn{padding:8px 12px;border-radius:7px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;}
+.bp{background:var(--accent);color:#000;}
+.be{background:#58a6ff18;color:var(--blue);border:1px solid #58a6ff35;}
+.bg{background:#3fb95018;color:var(--green);border:1px solid #3fb95035;}
+.bd{background:#f8514918;color:var(--red);border:1px solid #f8514935;}
+.actions{display:grid;grid-template-columns:1fr 1.35fr 1fr 1fr;gap:8px;}
+.vldr-output-actions{grid-template-columns:repeat(auto-fit,minmax(128px,1fr)) !important;}
+.sumrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.sumbox{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 14px;min-width:110px;}
+.sumlabel{font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;}
+.sumval{font-size:22px;font-weight:900;color:var(--accent);font-family:'IBM Plex Mono',monospace;}
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{text-align:left;padding:8px 9px;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:900;color:var(--accent);border-bottom:1px solid var(--border);background:#ffffff08;letter-spacing:1px;}
+td{padding:8px 9px;border-bottom:1px solid #ffffff08;vertical-align:top;}
+.vldr-sheet table{table-layout:fixed;font-family:'IBM Plex Mono',monospace;font-size:11px;}
+.vldr-sheet th,.vldr-sheet td{padding:6px 5px;text-align:center;word-break:normal;font-weight:800;}
+.vldr-sheet th:nth-child(2),.vldr-sheet td:nth-child(2),.vldr-sheet th:nth-child(4),.vldr-sheet td:nth-child(4){text-align:left;}
+.vldr-sheet .total-row td{border-top:2px solid var(--accent);color:var(--accent);font-weight:900;background:#f0a50010;}
+.mono{font-family:'IBM Plex Mono',monospace;word-break:break-word;}
+.b{font-weight:900;}
+.copy-note{margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.5;}
+.copy-note b{display:block;color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px;}
+.copy-note span{display:block;}
+.whatsapp-edit{margin-top:10px;}
+.whatsapp-edit textarea{font-family:'IBM Plex Mono',monospace;font-size:12px;line-height:1.45;min-height:190px;white-space:pre;overflow:auto;}
+.empty{color:var(--muted);font-style:italic;text-align:center;padding:22px;}
+.history-card{border:1px solid var(--border);border-radius:8px;padding:10px;background:var(--surface2);margin-bottom:8px;}
+.history-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+pre{white-space:pre-wrap;font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:1.45;margin-top:8px;max-height:170px;overflow:auto;color:var(--text);}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--green);color:#000;padding:10px 16px;border-radius:8px;font-weight:800;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;z-index:99;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.err{background:var(--red);color:#fff;}
+@media(max-width:760px){
+  header{padding:8px 10px;}
+  .top-actions{width:100%;margin-left:0;}
+  .top-actions .btn{flex:1;}
+  main{padding:10px;padding-bottom:80px;}
+  .g2,.g3{grid-template-columns:1fr;}
+  .actions{grid-template-columns:1fr 1fr;}
+  .card{padding:12px;border-radius:9px;}
+  .vldr-sheet table{font-size:10px;}
+  .vldr-sheet th,.vldr-sheet td{padding:5px 3px;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">VLDR</div>
+    <div class="sub">Vendor Labour Deployment Details</div>
+  </div>
+  <div class="top-actions">
+    <a class="btn be" href="/app.html">DPR App</a>
+    <button class="btn bg" onclick="loadVldrRecords()">Refresh</button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header">Paste Vendor Labour Message</div>
+    <div class="g3">
+      <div><label>Date</label><input type="date" id="vldrDate" onchange="vldrDateChanged()"></div>
+      <div><label>Reply Format</label><select id="vldrStyle" onchange="renderVldrParsed()"><option value="office">Mobile Sheet</option><option value="table">Copy Table</option></select></div>
+      <div><label>Status</label><input id="vldrStatus" readonly value="Morning labour only"></div>
+    </div>
+    <label>Raw Morning Message</label>
+    <textarea id="vldrRaw" rows="12" oninput="scheduleVldrParse()" style="font-family:'IBM Plex Mono',monospace;font-size:12px;min-height:220px;" placeholder="Paste morning vendor labour deployment message here. Vendors: KEME INDIA PVT LTD, QUALITY SANITARY, JSS POWER / SUDHIR POWER."></textarea>
+    <div class="g2" style="margin-top:10px;">
+      <div>
+        <label>Material / Deployment Note</label>
+        <textarea id="vldrNotes" rows="3" oninput="scheduleVldrParse()" placeholder="Example: Quality Sanitary - Materials not available in morning"></textarea>
+      </div>
+      <div>
+        <label>Action</label>
+        <div class="actions vldr-output-actions">
+          <button class="btn bp" onclick="parseVldrFromPage()">Format</button>
+          <button class="btn be" onclick="copyVldrPhoto()">Format + Copy Photo</button>
+          <button class="btn bg" onclick="shareVldrPostcardPhoto()">Share Postcard</button>
+          <button class="btn bg" onclick="saveVldrReport()">Save</button>
+          <button class="btn bd" onclick="clearVldrInput()">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Compact View</div>
+    <div id="vldrStats" class="sumrow"></div>
+    <div class="tbl-wrap" id="vldrTable"><div class="empty">Paste a vendor labour message and press Parse.</div></div>
+    <div class="actions vldr-output-actions" style="margin-top:10px;">
+      <button class="btn bp" onclick="copyVldrPhoto()">Copy Photo</button>
+      <button class="btn bp" onclick="shareVldrPostcardPhoto()">Share Postcard</button>
+      <button class="btn bg" onclick="copyVldrReply()">Copy WhatsApp Text</button>
+      <button class="btn bg" onclick="shareVldrWhatsApp()">Share WhatsApp</button>
+      <button class="btn be" onclick="focusManualVldrEdit()">Manual Edit</button>
+      <button class="btn be" onclick="downloadVldrPhoto()">Download Postcard</button>
+      <button class="btn bg" onclick="refreshVldrPhoto()">Refresh Photo</button>
+    </div>
+    <div style="margin-top:10px;background:#fff;border-radius:8px;padding:8px;overflow:auto;">
+      <canvas id="vldrCanvas" style="max-width:100%;height:auto;display:block;margin:auto;"></canvas>
+    </div>
+    <textarea id="vldrReply" rows="1" style="display:none;"></textarea>
+    <div class="whatsapp-edit">
+      <label>WhatsApp Text - Manual Edit</label>
+      <textarea id="vldrReplyEdit" rows="9" spellcheck="false" oninput="syncVldrReplyFromManual()" placeholder="Format first, then edit here if needed. Copy button preserves line breaks and WhatsApp ``` table format."></textarea>
+    </div>
+    <div class="copy-note">
+      <b>Counting Note - Not Copied</b>
+      <span>Landscape postcard PNG is used for WhatsApp share/download.</span>
+      <span>Staff=Eng+Sup | Helper column includes Helper + Labour + Other balance</span>
+      <span>Trade columns: Eng, Sup, Store, Elec, Plum, Painter/Fabric, Helper, Total</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Saved VLDR Records</div>
+    <div class="sub" style="margin-bottom:10px;">Server data file: /home/ubuntu/apu-dpr/data/vldr.json</div>
+    <div id="vldrHistory"><div class="empty">No saved VLDR records.</div></div>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+var vldrParsedReport = null;
+var vldrSavedReports = [];
+var vldrParseTimer = null;
+var vldrQuery = new URLSearchParams(window.location.search || '');
+
+function toast(m, type){
+  var t = document.getElementById('toast');
+  t.textContent = m;
+  t.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.className = ''; }, 2600);
+}
+function esc(s){ return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function api(m, u, b){
+  try{
+    var base = window.location.protocol === 'file:' ? 'http://80.225.193.121:3000' : '';
+    var full = (u.startsWith('http') ? u : base + u);
+    var opt = {method:m, headers:{}};
+    if(b){ opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(b); }
+    var res = await fetch(full, opt);
+    return await res.json();
+  }catch(e){ return {error:e.message}; }
+}
+function todayIso(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function dmyFromIso(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
+function dmyDashFromIso(iso){ var p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '-' + p[1] + '-' + p[0] : String(iso || ''); }
+function isoFromDmyParts(dd, mm, yy){ var y = String(yy || ''); if(y.length === 2) y = '20' + y; return y.padStart(4,'0') + '-' + String(mm).padStart(2,'0') + '-' + String(dd).padStart(2,'0'); }
+function parseVldrDateLine(line){ var m = String(line || '').match(/\b(?:dated?|date)\s*[-:]?\s*(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})\b/i); return m ? isoFromDmyParts(m[1], m[2], m[3]) : null; }
+function cleanLine(line){ return String(line || '').replace(/\r/g,'').replace(/[\u2013\u2014]/g,'-').replace(/[.*#]+/g,' ').replace(/\s+/g,' ').trim(); }
+function titleCase(s){ return String(s || '').toLowerCase().replace(/\b[a-z]/g, function(c){ return c.toUpperCase(); }).replace(/\bPvt\b/g,'Pvt').replace(/\bLtd\b/g,'Ltd').replace(/\bCss\b/g,'CSS').replace(/\bJb\b/g,'JB').replace(/\bJss\b/g,'JSS').replace(/\bDlr\b/g,'DLR'); }
+var BUILDING_ORDER = ['CSS','OWC','2C-A','2C-B','UGT'];
+var VENDOR_MASTER = ['KEME INDIA PVT LTD','QUALITY SANITARY','JSS POWER / SUDHIR POWER'];
+function isProjectBuilding(b){ return BUILDING_ORDER.indexOf(b || '') >= 0; }
+function normalizeBuildingForVendor(vendor, building){
+  if(isProjectBuilding(building)) return building;
+  if(String(vendor || '').toUpperCase() === 'JSS POWER / SUDHIR POWER') return 'CSS';
+  return '';
+}
+function detectBuilding(line){
+  var s = cleanLine(line).toUpperCase().replace(/\s+/g, ' ');
+  if(/\bCSS\b/.test(s)) return 'CSS';
+  if(/\bOWC\b/.test(s)) return 'OWC';
+  if(/\bUGT\b|UNDER\s*GROUND\s*TANK/.test(s)) return 'UGT';
+  if(/\b2C\s*[-/]?\s*A\b|\b2C\s+BLOCK\s*A\b/.test(s)) return '2C-A';
+  if(/\b2C\s*[-/]?\s*B\b|\b2C\s+BLOCK\s*B\b/.test(s)) return '2C-B';
+  return '';
+}
+function stripBuildingText(text){
+  return cleanLine(text)
+    .replace(/\bCSS\b/ig, ' ')
+    .replace(/\bOWC\b/ig, ' ')
+    .replace(/\bUGT\b/ig, ' ')
+    .replace(/\bUNDER\s*GROUND\s*TANK\b/ig, ' ')
+    .replace(/\b2C\s*[-/]?\s*A\b/ig, ' ')
+    .replace(/\b2C\s*[-/]?\s*B\b/ig, ' ')
+    .replace(/\b2C\s+BLOCK\s*A\b/ig, ' ')
+    .replace(/\b2C\s+BLOCK\s*B\b/ig, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function isBuildingOnlyLine(line){
+  if(!detectBuilding(line)) return false;
+  return !stripBuildingText(line).replace(/[-:,/]/g, '').trim();
+}
+function shortVendor(line){
+  var s = cleanLine(line).replace(/\s*\([^)]*\)\s*$/,'').replace(/\b(private limited|pvt\.?\s*ltd\.?|limited)\b/ig,'Pvt Ltd').replace(/\s+/g,' ').trim();
+  if(/keme/i.test(s)) return 'KEME INDIA PVT LTD';
+  if(/quality\s+sanitary/i.test(s)) return 'QUALITY SANITARY';
+  if(/sudhir|shudir|jss\s*power|jsspower|jss/i.test(s)) return 'JSS POWER / SUDHIR POWER';
+  return titleCase(s);
+}
+function roleName(role){
+  var r = String(role || '').toLowerCase().replace(/\s+/g,'');
+  if(/electric/.test(r) || r === 'elec') return 'Elec';
+  if(/helper|helpar/.test(r) || r === 'hlp') return 'Helper';
+  if(/labou?r/.test(r)) return 'Labour';
+  if(/supervisor|supvr/.test(r) || r === 'sup') return 'Supvr';
+  if(/engineer|engr/.test(r) || r === 'eng') return 'Engr';
+  if(/store|storekeeper|storeke?eper/.test(r) || r === 'stk') return 'Store';
+  if(/plumber/.test(r) || r === 'plum' || r === 'plb') return 'Plumber';
+  if(/painter/.test(r)) return 'Painter';
+  if(/fabricator/.test(r) || r === 'fab') return 'Fabricator';
+  if(/mason/.test(r)) return 'Mason';
+  if(/welder/.test(r)) return 'Welder';
+  if(/fitter/.test(r)) return 'Fitter';
+  if(/technician/.test(r)) return 'Tech';
+  if(/operator/.test(r)) return 'Operator';
+  if(/driver/.test(r)) return 'Driver';
+  return titleCase(role);
+}
+function roleWordPattern(){
+  return '(electrician|electrican|elec|helper|helpar|hlp|labou?r|plumber|plum|plb|supervisor|supvr|sup|storekeeper|storeke?eper|store|stk|engineer|engr|eng|mason|welder|fitter|technician|operator|painter|fabricator|fab|carpenter|driver)';
+}
+function parseRoleCounts(line){
+  var s = cleanLine(line).replace(/\b(fab|eng|sup|elec|plum|plb|hlp)\./ig, '$1');
+  var role = roleWordPattern(), out = [], m, seen = {};
+  var re1 = new RegExp('\\b' + role + '\\b\\s*[-:=]?\\s*(\\d{1,4})\\b', 'ig');
+  while((m = re1.exec(s))){
+    var key = m.index + '|' + m[1] + '|' + m[2];
+    if(!seen[key]){ out.push({role:roleName(m[1]), count:parseInt(m[2], 10)}); seen[key] = true; }
+  }
+  var re2 = new RegExp('(?:^|[,;|])\\s*(\\d{1,4})\\s*' + role + '\\b', 'ig');
+  while((m = re2.exec(s))){
+    var key2 = m.index + '|' + m[2] + '|' + m[1];
+    if(!seen[key2]){ out.push({role:roleName(m[2]), count:parseInt(m[1], 10)}); seen[key2] = true; }
+  }
+  return out;
+}
+function parseRoleCount(line){
+  var rows = parseRoleCounts(line);
+  return rows.length ? rows[0] : null;
+}
+function parseTotal(line){ var m = cleanLine(line).match(/^total(?:\s+(?:workers?|manpower|staff|labou?r))?\s*[-:]?\s*(\d{1,4})\b/i); return m ? parseInt(m[1], 10) : 0; }
+function isVendorLine(line){
+  var s = cleanLine(line), l = s.toLowerCase();
+  if(!s || parseVldrDateLine(s) || parseTotal(s)) return false;
+  if(/^(site|manpower report|staff attend|attendance|total|tbt)\b/.test(l)) return false;
+  if(/jss\s*power|jsspower|sudhir|shudir/i.test(s)) return true;
+  return /\b(pvt|private|ltd|limited|engineering|contractor|company|power|keme|sudhir|shudir|jss)\b/i.test(s) || /QUALITY\s+SANITARY/i.test(s);
+}
+function normalizeWork(line){
+  var s = stripBuildingText(line).replace(/[:-]+$/,'').trim() || cleanLine(line).replace(/[:-]+$/,'').trim();
+  var l = s.toLowerCase();
+  if(/cable\s*tray/.test(l)) return 'Cable Tray';
+  if(/support.*paint/.test(l)) return 'Support Painting';
+  if(/jb.*open|^jb\b/.test(l)) return 'JB Opening';
+  if(/electrical\s*staff/.test(l)) return 'Electrical Staff';
+  if(/other\s+labou?r/.test(l)) return 'Other Labour';
+  if(/^staff\b/.test(l)) return 'Staff';
+  return titleCase(s.replace(/\bwork\b/ig,'').replace(/\bopening\b/ig,'').trim() || 'Labour');
+}
+function isWorkHeader(line){
+  var s = cleanLine(line), l = s.toLowerCase();
+  if(!s || isVendorLine(s) || parseVldrDateLine(s) || parseRoleCount(s) || parseTotal(s)) return false;
+  if(/^(site|manpower report|attendance|total|tbt topic)\b/.test(l) || /^staff\s+attend/.test(l)) return false;
+  return /work|painting|opening|staff|cable|tray|css|jb|support|plumb|sanitary|electrical|other\s+labou?r/.test(l) || /[:-]$/.test(s);
+}
+function isSkipLine(line){ var l = cleanLine(line).toLowerCase(); return !l || /^(site|manpower report|attendance|dlr)\b/.test(l) || /^staff\s+attend/.test(l); }
+function isNoteLine(line){ return /\b(material|not available|morning|issue|delay|hold|shortage|pending|blocked)\b/i.test(line); }
+function defaultWorkForVendor(vendor){ return vendorKey(vendor) === 'JSS POWER / SUDHIR POWER' ? 'DG Stack' : 'Labour'; }
+function findJob(vendor, building, work){
+  var b = normalizeBuildingForVendor(vendor.vendor, building);
+  var key = work || defaultWorkForVendor(vendor.vendor);
+  var job = vendor.jobs.find(function(j){ return j.building === b && j.work === key; });
+  if(!job){ job = {building:b, work:key, roles:{}, count:0}; vendor.jobs.push(job); }
+  return job;
+}
+function addRole(vendor, building, work, role, count){
+  var job = findJob(vendor, building, work || defaultWorkForVendor(vendor.vendor));
+  if(!job) return;
+  job.roles[role] = (parseInt(job.roles[role]) || 0) + (parseInt(count) || 0);
+  job.count = Object.keys(job.roles).reduce(function(sum, k){ return sum + (parseInt(job.roles[k]) || 0); }, 0);
+}
+function finishVendor(vendors, vendor){
+  if(!vendor) return;
+  var subtotal = vendor.jobs.reduce(function(sum, j){ return sum + (parseInt(j.count) || 0); }, 0);
+  if(vendor.declaredTotal && vendor.declaredTotal > subtotal){
+    var targetBuilding = (vendor.jobs[0] && vendor.jobs[0].building) || normalizeBuildingForVendor(vendor.vendor, '');
+    addRole(vendor, targetBuilding, defaultWorkForVendor(vendor.vendor) === 'DG Stack' ? 'DG Stack' : 'Other Labour', 'Labour', vendor.declaredTotal - subtotal);
+    subtotal = vendor.jobs.reduce(function(sum, j){ return sum + (parseInt(j.count) || 0); }, 0);
+  }
+  vendor.subtotal = subtotal;
+  if(vendor.jobs.length || vendor.notes.length || vendor.declaredTotal) vendors.push(vendor);
+}
+function parseVldrText(raw, forcedDate, noteText){
+  var lines = String(raw || '').split('\n').map(cleanLine).filter(Boolean);
+  var firstDate = '', scanVendor = '';
+  lines.forEach(function(line){
+    if(isVendorLine(line)) scanVendor = shortVendor(line);
+    if(!firstDate){
+      var d = parseVldrDateLine(line);
+      if(d && vendorKey(scanVendor) !== 'JSS POWER / SUDHIR POWER') firstDate = d;
+    }
+  });
+  var reportDate = firstDate || forcedDate || todayIso();
+  var vendors = [], reportNotes = [], current = null, currentWork = 'Labour', currentBuilding = '', pendingBuilding = '', skipOld = false;
+  function startVendor(name){
+    finishVendor(vendors, current);
+    current = {vendor:name, jobs:[], notes:[], declaredTotal:0};
+    currentWork = defaultWorkForVendor(name);
+    currentBuilding = normalizeBuildingForVendor(name, pendingBuilding);
+    pendingBuilding = '';
+  }
+  lines.forEach(function(line){
+    var lineDate = parseVldrDateLine(line);
+    if(lineDate){
+      if(lineDate !== reportDate){
+        if(current && vendorKey(current.vendor) === 'JSS POWER / SUDHIR POWER'){ skipOld = false; return; }
+        finishVendor(vendors, current); current = null; skipOld = true;
+      } else skipOld = false;
+      return;
+    }
+    var lineBuilding = detectBuilding(line);
+    if(isVendorLine(line)){
+      skipOld = false;
+      startVendor(shortVendor(line));
+      if(lineBuilding){ pendingBuilding = lineBuilding; currentBuilding = lineBuilding; }
+      parseRoleCounts(line).forEach(function(rc){ addRole(current, currentBuilding, currentWork, rc.role, rc.count); });
+      return;
+    }
+    if(skipOld || /tbt\s+topic/i.test(line)) return;
+    if(lineBuilding){
+      if(current) currentBuilding = lineBuilding;
+      else pendingBuilding = lineBuilding;
+      if(isBuildingOnlyLine(line)) return;
+    }
+    if(isSkipLine(line)) return;
+    var total = parseTotal(line);
+    if(total){ if(!current){ current = {vendor:'Labour', jobs:[], notes:[], declaredTotal:0}; currentWork = defaultWorkForVendor(current.vendor); currentBuilding = normalizeBuildingForVendor(current.vendor, pendingBuilding || currentBuilding); } current.declaredTotal = total; return; }
+    var rcs = parseRoleCounts(line);
+    if(rcs.length){
+      if(!current){ current = {vendor:'Labour', jobs:[], notes:[], declaredTotal:0}; currentWork = defaultWorkForVendor(current.vendor); currentBuilding = normalizeBuildingForVendor(current.vendor, pendingBuilding || currentBuilding); }
+      rcs.forEach(function(rc){ addRole(current, currentBuilding, currentWork, rc.role, rc.count); });
+      return;
+    }
+    if(isNoteLine(line)){ if(current) current.notes.push(current.vendor + ' - ' + line); else reportNotes.push(line); return; }
+    if(isWorkHeader(line)){ if(!current){ current = {vendor:'Labour', jobs:[], notes:[], declaredTotal:0}; currentWork = defaultWorkForVendor(current.vendor); currentBuilding = normalizeBuildingForVendor(current.vendor, pendingBuilding || currentBuilding); } currentWork = normalizeWork(line); }
+  });
+  finishVendor(vendors, current);
+  String(noteText || '').split('\n').map(cleanLine).filter(Boolean).forEach(function(n){ reportNotes.push(n); });
+  vendors.forEach(function(v){ (v.notes || []).forEach(function(n){ reportNotes.push(n); }); });
+  var grandTotal = vendors.reduce(function(sum, v){ return sum + (parseInt(v.subtotal) || 0); }, 0);
+  return {date:reportDate, displayDate:dmyFromIso(reportDate), vendors:vendors, notes:reportNotes, grandTotal:grandTotal};
+}
+function roleList(job){
+  var order = ['Elec','Plumber','Helper','Labour','Engr','Supvr','Store','Painter','Fabricator','Mason','Welder','Fitter','Tech','Operator','Driver'];
+  return Object.keys(job.roles || {}).sort(function(a,b){ var ai = order.indexOf(a), bi = order.indexOf(b); return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi) || a.localeCompare(b); }).map(function(k){ return k + '-' + job.roles[k]; });
+}
+function jobLabel(job){ var roles = roleList(job); if(!roles.length) return job.work || 'Labour'; if(job.work === 'Labour' && roles.length === 1 && roles[0].indexOf('Labour-') === 0) return 'Labour'; return (job.work || 'Labour') + ' (' + roles.join(', ') + ')'; }
+function deploymentLabel(job){ return job.work || 'Labour'; }
+function roleQty(job, role){ return parseInt((job.roles || {})[role]) || 0; }
+function otherRoleDetails(job){
+  var roles = roleList(job).filter(function(r){ return !/^(Engr|Supvr|Store|Elec|Plumber|Painter|Fabricator|Helper|Labour)-/.test(r); });
+  return roles.length ? roles.join(', ') : '-';
+}
+function sheetHelperQty(job){
+  return roleQty(job, 'Helper');
+}
+function sheetPainterFabricQty(job){
+  return roleQty(job, 'Painter') + roleQty(job, 'Fabricator');
+}
+function jobTotalQty(job){
+  var roles = job.roles || {}, total = 0;
+  Object.keys(roles).forEach(function(k){ total += parseInt(roles[k]) || 0; });
+  return total || (parseInt(job.count) || 0);
+}
+function sheetRowTotal(job){
+  return jobTotalQty(job);
+}
+function isSheetBlankRow(r){
+  var job = (r && r.job) || {};
+  return !!(r && r.zero) || /^No Deployment$/i.test(job.work || '') || sheetRowTotal(job) === 0;
+}
+function sheetQtyCell(value){ return (parseInt(value) || 0) ? value : ''; }
+function sheetRoleCells(job){
+  return [
+    sheetQtyCell(roleQty(job, 'Engr')),
+    sheetQtyCell(roleQty(job, 'Supvr')),
+    sheetQtyCell(roleQty(job, 'Store')),
+    sheetQtyCell(roleQty(job, 'Elec')),
+    sheetQtyCell(roleQty(job, 'Plumber')),
+    sheetQtyCell(sheetPainterFabricQty(job)),
+    sheetQtyCell(sheetHelperQty(job))
+  ];
+}
+function tradeTotals(rows){
+  var totals = {Engr:0, Supvr:0, Store:0, Elec:0, Plumber:0, PainterFabric:0, Helper:0, Total:0};
+  rows.forEach(function(r){
+    var job = r.job || {};
+    ['Engr','Supvr','Store','Elec','Plumber'].forEach(function(role){ totals[role] += roleQty(job, role); });
+    totals.PainterFabric += sheetPainterFabricQty(job);
+    totals.Helper += sheetHelperQty(job);
+    totals.Total += sheetRowTotal(job);
+  });
+  return totals;
+}
+var LOW_ELECTRICIAN_REMARK = 'Electrician manpower at site is not sufficient, kindly increase manpower.';
+function vldrRemarks(report, rows){
+  rows = rows || displayVldrRows(report);
+  var totals = tradeTotals(rows);
+  var notes = ((report && report.notes) || []).map(cleanOfficeText).filter(Boolean);
+  if(totals.Elec > 0 && totals.Elec <= 2 && !notes.some(function(n){ return /electrician manpower/i.test(n); })){
+    notes.push(LOW_ELECTRICIAN_REMARK);
+  }
+  return notes;
+}
+function buildingRank(b){ var i = BUILDING_ORDER.indexOf(b || ''); return i < 0 ? 999 : i; }
+function vendorRank(v){ var i = VENDOR_MASTER.indexOf(String(v || '').toUpperCase()); return i < 0 ? VENDOR_MASTER.length : i; }
+function vendorKey(v){ return String(v || '').toUpperCase(); }
+function flattenVldrRows(report){
+  var rows = [];
+  (report.vendors || []).forEach(function(v, vi){
+    (v.jobs || []).forEach(function(j, ji){
+      var building = normalizeBuildingForVendor(v.vendor, j.building);
+      if(!building && !(parseInt(j.count) || 0)) return;
+      rows.push({vendor:v.vendor || 'Labour', vendorIndex:vi, jobIndex:ji, building:building, job:j});
+    });
+  });
+  rows.sort(function(a,b){
+    return buildingRank(a.building) - buildingRank(b.building) || vendorRank(a.vendor) - vendorRank(b.vendor) || a.vendorIndex - b.vendorIndex || a.jobIndex - b.jobIndex;
+  });
+  return rows;
+}
+function displayVldrRows(report){
+  var rows = flattenVldrRows(report), seen = {};
+  rows.forEach(function(r){ seen[vendorKey(r.vendor)] = true; });
+  VENDOR_MASTER.forEach(function(v, i){
+    if(!seen[v]){
+      rows.push({vendor:v, vendorIndex:i, jobIndex:0, building:'-', zero:true, job:{building:'-', work:'No Deployment', roles:{}, count:0}});
+    }
+  });
+  rows.sort(function(a,b){
+    return vendorRank(a.vendor) - vendorRank(b.vendor) || buildingRank(a.building) - buildingRank(b.building) || a.vendorIndex - b.vendorIndex || a.jobIndex - b.jobIndex;
+  });
+  return rows;
+}
+function vldrVendorSummary(report){
+  var totals = {};
+  VENDOR_MASTER.forEach(function(v){ totals[v] = 0; });
+  flattenVldrRows(report).forEach(function(r){
+    var key = String(r.vendor || '').toUpperCase();
+    if(totals[key] === undefined) totals[key] = 0;
+    totals[key] += parseInt(r.job.count) || 0;
+  });
+  var rows = VENDOR_MASTER.map(function(v){ return {vendor:v, total:totals[v] || 0}; });
+  Object.keys(totals).filter(function(v){ return VENDOR_MASTER.indexOf(v) < 0; }).sort().forEach(function(v){
+    rows.push({vendor:v, total:totals[v] || 0});
+  });
+  return rows;
+}
+function tableReply(report){
+  return mobileBossReply(report);
+}
+function cleanOfficeText(s){ return String(s || '').replace(/\*/g,'').replace(/`/g,"'").replace(/\s+/g,' ').trim(); }
+function bossVendorName(v){
+  var key = vendorKey(v);
+  if(key === 'KEME INDIA PVT LTD') return 'KEME';
+  if(key === 'QUALITY SANITARY') return 'Q.S';
+  if(key === 'JSS POWER / SUDHIR POWER') return 'Sudhir/JSSPower';
+  return cleanOfficeText(v);
+}
+function bossWorkName(work){
+  var s = cleanOfficeText(work);
+  if(/^No Deployment$/i.test(s)) return 'No Deployment';
+  if(/^Other Labour$/i.test(s)) return 'Other Labour';
+  if(/^Electrical Staff$/i.test(s)) return 'Electrical Staff';
+  if(/^Support Painting$/i.test(s)) return 'Support Painting';
+  if(/^Cable Tray$/i.test(s)) return 'Cable Tray';
+  if(/^JB Opening$/i.test(s) || /^JB$/i.test(s)) return 'JB Opening';
+  if(/^DG Stack$/i.test(s)) return 'DG Stack';
+  return s;
+}
+function bossWorkCompact(work){
+  var s = bossWorkName(work);
+  var names = {
+    'No Deployment':'NoDep',
+    'Electrical Staff':'Staff',
+    'Support Painting':'Paint',
+    'Other Labour':'Other',
+    'JB Opening':'JB Open',
+    'Cable Tray':'Tray'
+  };
+  return names[s] || s;
+}
+function bossSummary(report){
+  var totals = {};
+  vldrVendorSummary(report).forEach(function(v){ totals[v.vendor] = v.total || 0; });
+  return 'TOTAL: ' + (report.grandTotal || 0) + ' | KEME INDIA: ' + (totals['KEME INDIA PVT LTD'] || 0) + ' | QUALITY SANITARY: ' + (totals['QUALITY SANITARY'] || 0) + ' | JSS/SUDHIR: ' + (totals['JSS POWER / SUDHIR POWER'] || 0);
+}
+function bossRoleText(job){
+  var map = [
+    ['Engr', 'ENG'],
+    ['Supvr', 'SUP'],
+    ['Elec', 'ELEC'],
+    ['Plumber', 'PLB'],
+    ['Painter', 'PAI'],
+    ['Helper', 'HLP'],
+    ['Labour', 'LAB']
+  ];
+  var parts = [];
+  map.forEach(function(m){
+    var q = roleQty(job, m[0]);
+    if(q) parts.push(m[1] + '-' + q);
+  });
+  var other = otherRoleDetails(job);
+  if(other && other !== '-') parts.push('OTH-' + cleanOfficeText(other));
+  return parts.length ? parts.join(', ') : 'No labour';
+}
+function bossOtherShort(job){
+  var other = cleanOfficeText(otherRoleDetails(job));
+  if(!other || other === '-') return '-';
+  return other.length > 18 ? other.slice(0, 17) + '.' : other;
+}
+function bossMobileRoleRows(job){
+  return [
+    '  ENG ' + roleQty(job, 'Engr') + ' | SUP ' + roleQty(job, 'Supvr') + ' | ELE ' + roleQty(job, 'Elec') + ' | PLB ' + roleQty(job, 'Plumber'),
+    '  PAI ' + roleQty(job, 'Painter') + ' | FAB ' + roleQty(job, 'Fabricator') + ' | HLP ' + roleQty(job, 'Helper') + ' | LAB ' + roleQty(job, 'Labour') + ' | OTH ' + bossOtherShort(job)
+  ];
+}
+function sheetCell(value, width){
+  var s = cleanOfficeText(value);
+  if(s.length > width) s = s.slice(0, Math.max(1, width - 1)) + '.';
+  while(s.length < width) s += ' ';
+  return s;
+}
+function sheetNum(value, width){
+  width = width || 2;
+  var s = String(parseInt(value) || 0);
+  while(s.length < width) s = ' ' + s;
+  return s;
+}
+function mobileBossReply(report){
+  var rows = displayVldrRows(report), shownVendors = {}, shownBuildings = {}, sr = 0, totals = tradeTotals(rows);
+  var lines = [
+    'PROJECT NAME : APU BHOPAL',
+    'VENDOR LABOUR DEPLOYMENT DETAILS',
+    'DATE : ' + dmyDashFromIso(report.date),
+    '',
+    '```',
+    'SR VENDOR     BUILD WORK     TRADE WISE DETAILS          TOT',
+    'No NAME                    ENG SUP STR ELE PLU P/F HLP'
+  ];
+  rows.forEach(function(r){
+    var key = vendorKey(r.vendor);
+    var buildingKey = key + '|' + r.building;
+    var vendor = shownVendors[key] ? '' : bossVendorName(r.vendor);
+    var building = shownBuildings[buildingKey] ? '' : r.building;
+    shownVendors[key] = true;
+    shownBuildings[buildingKey] = true;
+    sr += 1;
+    var blankRow = isSheetBlankRow(r), roleCells = blankRow ? ['', '', '', '', '', '', ''] : sheetRoleCells(r.job);
+    lines.push(
+      sheetCell(sr, 2) + ' ' +
+      sheetCell(vendor, 10) + ' ' +
+      sheetCell(blankRow ? '' : building, 5) + ' ' +
+      sheetCell(blankRow ? '' : bossWorkCompact(deploymentLabel(r.job)), 8) + ' ' +
+      sheetCell(roleCells[0], 3) + ' ' +
+      sheetCell(roleCells[1], 3) + ' ' +
+      sheetCell(roleCells[2], 3) + ' ' +
+      sheetCell(roleCells[3], 3) + ' ' +
+      sheetCell(roleCells[4], 3) + ' ' +
+      sheetCell(roleCells[5], 3) + ' ' +
+      sheetCell(roleCells[6], 3) + ' ' +
+      sheetNum(sheetRowTotal(r.job), 3)
+    );
+  });
+  lines.push('------------------------------------------------------');
+  lines.push(
+    sheetCell('', 2) + ' ' +
+    sheetCell('', 10) + ' ' +
+    sheetCell('', 5) + ' ' +
+    sheetCell('TOTAL', 8) + ' ' +
+    sheetNum(totals.Engr, 3) + ' ' +
+    sheetNum(totals.Supvr, 3) + ' ' +
+    sheetNum(totals.Store, 3) + ' ' +
+    sheetNum(totals.Elec, 3) + ' ' +
+    sheetNum(totals.Plumber, 3) + ' ' +
+    sheetNum(totals.PainterFabric, 3) + ' ' +
+    sheetNum(totals.Helper, 3) + ' ' +
+    sheetNum(totals.Total, 3)
+  );
+  lines.push('');
+  lines.push('Remarks:');
+  lines.push('```');
+  var remarks = vldrRemarks(report, rows);
+  if(remarks.length){
+    remarks.forEach(function(n){ lines.push('- ' + cleanOfficeText(n)); });
+  }
+  return lines.join('\n');
+}
+function drawCanvasTextCenter(ctx, box, text, font, fill){
+  ctx.font = font; ctx.fillStyle = fill || '#000'; ctx.textBaseline = 'top';
+  var parts = String(text || '').split('\n'), lineH = parseInt(font, 10) + 4;
+  var totalH = parts.length * lineH, y = box.y + (box.h - totalH) / 2;
+  parts.forEach(function(part){
+    var x = box.x + (box.w - ctx.measureText(part).width) / 2;
+    ctx.fillText(part, x, y);
+    y += lineH;
+  });
+}
+function drawCanvasTextLeft(ctx, box, text, font, fill){
+  ctx.font = font; ctx.fillStyle = fill || '#000'; ctx.textBaseline = 'top';
+  var parts = String(text || '').split('\n'), lineH = parseInt(font, 10) + 4;
+  var y = box.y + (box.h - parts.length * lineH) / 2;
+  parts.forEach(function(part){ ctx.fillText(part, box.x + 6, y); y += lineH; });
+}
+function drawRect(ctx, x, y, w, h, lw){
+  ctx.lineWidth = lw || 1; ctx.strokeStyle = '#000'; ctx.strokeRect(x, y, w, h);
+}
+function renderVldrCanvas(report){
+  var canvas = document.getElementById('vldrCanvas');
+  if(!canvas) return;
+  if(!report){ canvas.width = 1; canvas.height = 1; return; }
+  var rows = displayVldrRows(report), totals = tradeTotals(rows);
+  var margin = 18, widths = [48,128,92,92,54,54,62,54,60,82,78,78], tradeEnd = 11;
+  var tableW = widths.reduce(function(a,b){ return a + b; }, 0);
+  var titleH = 34, dateH = 34, headerH = 36, subH = 34, rowH = 42, totalH = 38, remarksH = 70;
+  var w = tableW + margin * 2;
+  var h = margin + titleH + titleH + dateH + headerH + subH + rowH * rows.length + totalH + remarksH + margin;
+  var postcardW = 1800, postcardH = 1200, postcardPad = 34;
+  canvas.width = postcardW; canvas.height = postcardH;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, postcardW, postcardH);
+  ctx.strokeStyle = '#d0d0d0'; ctx.lineWidth = 2; ctx.strokeRect(18, 18, postcardW - 36, postcardH - 36);
+  var scale = Math.min((postcardW - postcardPad * 2) / w, (postcardH - postcardPad * 2) / h);
+  if(!isFinite(scale) || scale <= 0) scale = 1;
+  var offsetX = (postcardW - w * scale) / 2;
+  var offsetY = (postcardH - h * scale) / 2;
+  if(h * scale > postcardH - postcardPad * 2) offsetY = (postcardH - h * scale) / 2;
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#000'; ctx.fillStyle = '#000';
+  var x0 = margin, y = margin;
+  ctx.font = 'bold 24px Arial'; ctx.fillText('PROJECT NAME : APU BHOPAL', x0 + 4, y + 3); y += titleH;
+  ctx.font = 'bold 24px Arial'; ctx.fillText('VENDOR LABOUR DEPLOYMENT DETAILS', x0 + 4, y + 3); y += titleH;
+  ctx.font = 'bold 18px Arial'; ctx.fillText('DATE', x0 + 4, y + 5); ctx.fillText(dmyDashFromIso(report.date), x0 + 160, y + 5); y += dateH;
+  var xs = [x0]; widths.forEach(function(cw){ xs.push(xs[xs.length - 1] + cw); });
+  for(var i=0;i<4;i++) drawRect(ctx, xs[i], y, widths[i], headerH + subH, 2);
+  for(var j=4;j<tradeEnd;j++) drawRect(ctx, xs[j], y + headerH, widths[j], subH, 2);
+  drawRect(ctx, xs[4], y, xs[tradeEnd] - xs[4], headerH, 2);
+  drawRect(ctx, xs[tradeEnd], y, widths[tradeEnd], headerH + subH, 2);
+  drawCanvasTextCenter(ctx, {x:xs[0], y:y, w:widths[0], h:headerH+subH}, 'SR.\nNo.', 'bold 17px Arial');
+  drawCanvasTextCenter(ctx, {x:xs[1], y:y, w:widths[1], h:headerH+subH}, 'Vendor\nName', 'bold 17px Arial');
+  drawCanvasTextCenter(ctx, {x:xs[2], y:y, w:widths[2], h:headerH+subH}, 'Building', 'bold 17px Arial');
+  drawCanvasTextCenter(ctx, {x:xs[3], y:y, w:widths[3], h:headerH+subH}, 'work', 'bold 17px Arial');
+  drawCanvasTextCenter(ctx, {x:xs[4], y:y, w:xs[tradeEnd]-xs[4], h:headerH}, 'Trade Wise Details', 'bold 18px Arial');
+  drawCanvasTextCenter(ctx, {x:xs[tradeEnd], y:y, w:widths[tradeEnd], h:headerH+subH}, 'Total', 'bold 17px Arial');
+  ['Eng','Sup','Store','Elec','Plum','Painter\n/Fabric','Helper'].forEach(function(label, idx){
+    drawCanvasTextCenter(ctx, {x:xs[idx+4], y:y+headerH, w:widths[idx+4], h:subH}, label, 'bold 15px Arial');
+  });
+  y += headerH + subH;
+  var shownVendors = {}, shownBuildings = {}, sr = 0;
+  rows.forEach(function(r){
+    var key = vendorKey(r.vendor), buildingKey = key + '|' + r.building;
+    var vendor = shownVendors[key] ? '' : bossVendorName(r.vendor);
+    var building = shownBuildings[buildingKey] ? '' : r.building;
+    shownVendors[key] = true; shownBuildings[buildingKey] = true; sr += 1;
+    var blankRow = isSheetBlankRow(r), roleCells = blankRow ? ['', '', '', '', '', '', ''] : sheetRoleCells(r.job);
+    var vals = [sr, vendor, blankRow ? '' : building, blankRow ? '' : bossWorkCompact(deploymentLabel(r.job)), roleCells[0], roleCells[1], roleCells[2], roleCells[3], roleCells[4], roleCells[5], roleCells[6], sheetRowTotal(r.job)];
+    vals.forEach(function(val, idx){
+      drawRect(ctx, xs[idx], y, widths[idx], rowH, 1);
+      if(idx === 1 || idx === 3) drawCanvasTextLeft(ctx, {x:xs[idx], y:y, w:widths[idx], h:rowH}, val, 'bold 17px Arial');
+      else drawCanvasTextCenter(ctx, {x:xs[idx], y:y, w:widths[idx], h:rowH}, val, 'bold 17px Arial');
+    });
+    y += rowH;
+  });
+  var totalVals = ['', '', '', 'Total', totals.Engr, totals.Supvr, totals.Store, totals.Elec, totals.Plumber, totals.PainterFabric, totals.Helper, totals.Total];
+  totalVals.forEach(function(val, idx){
+    drawRect(ctx, xs[idx], y, widths[idx], totalH, 2);
+    drawCanvasTextCenter(ctx, {x:xs[idx], y:y, w:widths[idx], h:totalH}, val, 'bold 17px Arial');
+  });
+  y += totalH;
+  drawRect(ctx, xs[0], y, xs[2] - xs[0], remarksH, 2);
+  drawRect(ctx, xs[2], y, xs[xs.length - 1] - xs[2], remarksH, 2);
+  drawCanvasTextCenter(ctx, {x:xs[0], y:y, w:xs[2]-xs[0], h:remarksH}, 'Remarks', 'bold 17px Arial');
+  var remarks = vldrRemarks(report, rows);
+  if(remarks.length) drawCanvasTextLeft(ctx, {x:xs[2], y:y, w:xs[xs.length-1]-xs[2], h:remarksH}, remarks.map(cleanOfficeText).join('; '), 'bold 15px Arial');
+  ctx.restore();
+}
+function refreshVldrPhoto(){ renderVldrCanvas(parseVldrFromPage()); toast('Photo refreshed'); }
+function vldrCanvasBlob(canvas){
+  return new Promise(function(resolve){ canvas.toBlob(function(blob){ resolve(blob); }, 'image/png'); });
+}
+function vldrShareTitle(report){
+  return 'VLDR Postcard - ' + dmyDashFromIso((report && report.date) || todayIso());
+}
+function downloadVldrPhoto(){
+  var report = parseVldrFromPage();
+  renderVldrCanvas(report);
+  var canvas = document.getElementById('vldrCanvas');
+  var a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'VLDR_Postcard_' + ((report && report.date) || todayIso()) + '.png';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+async function shareVldrPostcardPhoto(){
+  var report = parseVldrFromPage();
+  renderVldrCanvas(report);
+  var canvas = document.getElementById('vldrCanvas');
+  var blob = await vldrCanvasBlob(canvas);
+  if(!blob){ toast('Postcard photo not ready. Download instead.', 'err'); return; }
+  var title = vldrShareTitle(report);
+  var fileName = 'VLDR_Postcard_' + ((report && report.date) || todayIso()) + '.png';
+  var file = null;
+  try { file = new File([blob], fileName, {type:'image/png'}); } catch(e) {}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try{
+      await navigator.share({title:title, text:title, files:[file]});
+      toast('Postcard share opened');
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+    }
+  }
+  if(navigator.share){
+    try{
+      await navigator.share({title:title, text:currentVldrReplyText() || title});
+      toast('WhatsApp share opened');
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+    }
+  }
+  downloadVldrPhoto();
+  toast('Postcard downloaded - attach in WhatsApp');
+}
+function copyVldrPhoto(){
+  var report = parseVldrFromPage();
+  renderVldrCanvas(report);
+  var canvas = document.getElementById('vldrCanvas');
+  if(!navigator.clipboard || !window.ClipboardItem){
+    toast('Photo copy not supported here. Use Download Photo.', 'err');
+    return;
+  }
+  canvas.toBlob(function(blob){
+    navigator.clipboard.write([new ClipboardItem({'image/png': blob})]).then(function(){
+      toast('Photo copied - paste in WhatsApp');
+    }).catch(function(){
+      toast('Copy blocked. Use Download Photo.', 'err');
+    });
+  }, 'image/png');
+}
+function officeWhatsappReply(report){
+  return mobileBossReply(report);
+}
+function renderVldrParsed(){
+  var report = vldrParsedReport, tableEl = document.getElementById('vldrTable'), statsEl = document.getElementById('vldrStats'), replyEl = document.getElementById('vldrReply'), replyEditEl = document.getElementById('vldrReplyEdit'), statusEl = document.getElementById('vldrStatus');
+  if(!report){ tableEl.innerHTML = '<div class="empty">Paste morning vendor labour message to create VLDR.</div>'; statsEl.innerHTML = ''; replyEl.value = ''; if(replyEditEl) replyEditEl.value = ''; statusEl.value = 'Need vendor/work/count lines'; renderVldrCanvas(null); return; }
+  var rows = displayVldrRows(report), shownVendors = {}, shownBuildings = {}, sr = 0, totals = tradeTotals(rows);
+  var html = '<div class="vldr-sheet"><table><colgroup><col style="width:6%;"><col style="width:16%;"><col style="width:10%;"><col style="width:12%;"><col span="7" style="width:6.5%;"><col style="width:9.5%;"></colgroup><thead><tr><th rowspan="2">SR.<br>No.</th><th rowspan="2">Vendor<br>Name</th><th rowspan="2">Building</th><th rowspan="2">work</th><th colspan="7">Trade Wise Details</th><th rowspan="2">Total</th></tr><tr><th>Eng</th><th>Sup</th><th>Store</th><th>Elec</th><th>Plum</th><th>Painter<br>/Fabric</th><th>Helper</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var key = vendorKey(r.vendor), vendorName = shownVendors[key] ? '' : bossVendorName(r.vendor);
+    var buildingKey = key + '|' + r.building, buildingName = shownBuildings[buildingKey] ? '' : r.building;
+    shownVendors[key] = true;
+    shownBuildings[buildingKey] = true;
+    sr += 1;
+    var blankRow = isSheetBlankRow(r), roleCells = blankRow ? ['', '', '', '', '', '', ''] : sheetRoleCells(r.job);
+    html += '<tr><td>' + sr + '</td><td>' + esc(vendorName) + '</td><td class="b">' + esc(blankRow ? '' : buildingName) + '</td><td>' + esc(blankRow ? '' : bossWorkCompact(deploymentLabel(r.job))) + '</td><td>' + roleCells[0] + '</td><td>' + roleCells[1] + '</td><td>' + roleCells[2] + '</td><td>' + roleCells[3] + '</td><td>' + roleCells[4] + '</td><td>' + roleCells[5] + '</td><td>' + roleCells[6] + '</td><td>' + sheetRowTotal(r.job) + '</td></tr>';
+  });
+  html += '<tr class="total-row"><td></td><td></td><td></td><td>Total</td><td>' + totals.Engr + '</td><td>' + totals.Supvr + '</td><td>' + totals.Store + '</td><td>' + totals.Elec + '</td><td>' + totals.Plumber + '</td><td>' + totals.PainterFabric + '</td><td>' + totals.Helper + '</td><td>' + totals.Total + '</td></tr></tbody></table></div>';
+  tableEl.innerHTML = html;
+  renderVldrCanvas(report);
+  var buildingCount = Array.from(new Set(rows.map(function(r){ return r.building; }).filter(function(b){ return isProjectBuilding(b); }))).length;
+  statsEl.innerHTML = '<div class="sumbox"><div class="sumlabel">Buildings</div><div class="sumval">' + buildingCount + '</div></div><div class="sumbox"><div class="sumlabel">Vendors</div><div class="sumval">' + VENDOR_MASTER.length + '</div></div><div class="sumbox"><div class="sumlabel">Total Labour</div><div class="sumval">' + report.grandTotal + '</div></div><div class="sumbox"><div class="sumlabel">Date</div><div class="sumval" style="font-size:16px;">' + report.displayDate + '</div></div>';
+  replyEl.value = (document.getElementById('vldrStyle').value === 'table') ? tableReply(report) : officeWhatsappReply(report);
+  if(replyEditEl) replyEditEl.value = replyEl.value;
+  statusEl.value = 'Ready to paste: ' + VENDOR_MASTER.length + ' vendor, total ' + report.grandTotal;
+}
+function parseVldrFromPage(){
+  var dateEl = document.getElementById('vldrDate');
+  if(!dateEl.value) dateEl.value = todayIso();
+  vldrParsedReport = parseVldrText(document.getElementById('vldrRaw').value, dateEl.value, document.getElementById('vldrNotes').value);
+  if(vldrParsedReport.date && dateEl.value !== vldrParsedReport.date){ dateEl.value = vldrParsedReport.date; loadVldrRecords(); }
+  renderVldrParsed();
+  return vldrParsedReport;
+}
+function scheduleVldrParse(){ clearTimeout(vldrParseTimer); vldrParseTimer = setTimeout(parseVldrFromPage, 180); }
+function vldrDateChanged(){ loadVldrRecords(); if(document.getElementById('vldrRaw').value) parseVldrFromPage(); }
+function copyText(text, msg){
+  if(!text){ toast('Nothing to copy', 'err'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ toast(msg || 'Copied'); }).catch(function(){ fallbackCopy(text, msg); }); }
+  else fallbackCopy(text, msg);
+}
+function fallbackCopy(text, msg){ var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(msg || 'Copied'); }catch(e){ toast('Copy failed', 'err'); } document.body.removeChild(ta); }
+function currentVldrReplyText(){
+  var editEl = document.getElementById('vldrReplyEdit');
+  var replyEl = document.getElementById('vldrReply');
+  return (editEl && editEl.value) || (replyEl && replyEl.value) || '';
+}
+function syncVldrReplyFromManual(){
+  var replyEl = document.getElementById('vldrReply');
+  if(replyEl) replyEl.value = currentVldrReplyText();
+}
+function focusManualVldrEdit(){
+  if(!currentVldrReplyText().trim()) parseVldrFromPage();
+  var editEl = document.getElementById('vldrReplyEdit');
+  if(editEl){ editEl.focus(); editEl.setSelectionRange(editEl.value.length, editEl.value.length); }
+}
+function copyVldrReply(){
+  if(!currentVldrReplyText().trim()) parseVldrFromPage();
+  syncVldrReplyFromManual();
+  copyText(currentVldrReplyText(), 'WhatsApp-ready VLDR copied');
+}
+async function shareVldrWhatsApp(){
+  if(!currentVldrReplyText().trim()) parseVldrFromPage();
+  syncVldrReplyFromManual();
+  var text = currentVldrReplyText();
+  if(!text.trim()){ toast('No WhatsApp text to share', 'err'); return; }
+  var report = vldrParsedReport || {};
+  var title = 'VLDR - ' + dmyDashFromIso(report.date || todayIso());
+  if(navigator.share){
+    try{
+      await navigator.share({title:title, text:text});
+      toast('WhatsApp share opened');
+      return;
+    }catch(e){
+      if(e && e.name === 'AbortError') return;
+    }
+  }
+  var isMobile = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent || '');
+  var url = (isMobile ? 'whatsapp://send?text=' : 'https://wa.me/?text=') + encodeURIComponent(text);
+  var opened = window.open(url, '_blank');
+  if(!opened) window.location.href = url;
+  toast('WhatsApp share opened');
+}
+function clearVldrInput(){ ['vldrRaw','vldrNotes','vldrReply','vldrReplyEdit'].forEach(function(id){ var el = document.getElementById(id); if(el) el.value = ''; }); vldrParsedReport = null; renderVldrParsed(); }
+function loadVldrRecordIntoEditor(idx){
+  var r = vldrSavedReports[idx];
+  if(!r){ toast('Record not found', 'err'); return; }
+  document.getElementById('vldrRaw').value = r.rawText || '';
+  document.getElementById('vldrNotes').value = r.notes || '';
+  if(r.compactText){
+    document.getElementById('vldrReply').value = r.compactText;
+    var editEl = document.getElementById('vldrReplyEdit');
+    if(editEl) editEl.value = r.compactText;
+  }
+  parseVldrFromPage();
+  window.scrollTo({top:0, behavior:'smooth'});
+  toast('Loaded for live edit');
+}
+function loadLatestVldrForEdit(){
+  if(vldrSavedReports.length) loadVldrRecordIntoEditor(vldrSavedReports.length - 1);
+}
+async function saveVldrReport(){
+  var report = parseVldrFromPage();
+  if(!report){ toast('No VLDR rows to save', 'err'); return; }
+  var d = document.getElementById('vldrDate').value || report.date || todayIso();
+  syncVldrReplyFromManual();
+  var res = await api('POST', '/api/vldr/' + d, {rawText:document.getElementById('vldrRaw').value, notes:document.getElementById('vldrNotes').value, vendors:report.vendors, grandTotal:report.grandTotal, compactText:currentVldrReplyText()});
+  if(res && res.ok){ toast('VLDR saved'); loadVldrRecords(); } else toast('Save failed', 'err');
+}
+async function loadVldrRecords(){
+  var dEl = document.getElementById('vldrDate');
+  if(!dEl.value) dEl.value = todayIso();
+  var data = await api('GET', '/api/vldr/' + dEl.value);
+  vldrSavedReports = Array.isArray(data) ? data : [];
+  var el = document.getElementById('vldrHistory');
+  if(!vldrSavedReports.length){ el.innerHTML = '<div class="empty">No saved VLDR records for this date.</div>'; return; }
+  el.innerHTML = vldrSavedReports.map(function(r, i){
+    return '<div class="history-card"><div class="history-head"><div><b>' + esc(r.createdAt || '') + '</b><div class="sub">Total: ' + esc(r.grandTotal || 0) + ' | Vendors: ' + esc((r.vendors || []).length) + '</div></div><div style="display:flex;gap:6px;"><button class="btn be" onclick="loadVldrRecordIntoEditor(' + i + ')">Live Edit</button><button class="btn bd" onclick="deleteVldrReport(' + i + ')">Del</button></div></div></div>';
+  }).join('');
+  if(vldrQuery.get('load') === 'latest'){
+    vldrQuery.delete('load');
+    loadLatestVldrForEdit();
+  }
+}
+async function deleteVldrReport(i){
+  if(!confirm('Delete this saved VLDR record?')) return;
+  var d = document.getElementById('vldrDate').value || todayIso();
+  var res = await api('DELETE', '/api/vldr/' + d + '/' + i);
+  if(res && res.ok){ toast('Deleted'); loadVldrRecords(); } else toast('Delete failed', 'err');
+}
+document.getElementById('vldrDate').value = vldrQuery.get('date') || todayIso();
+loadVldrRecords();
+</script>
+</body>
+</html>

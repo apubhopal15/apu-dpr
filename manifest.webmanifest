@@ -1,0 +1,20 @@
+{
+  "name": "APU DPR Dashboard",
+  "short_name": "APU DPR",
+  "description": "APU DPR, BOQ, JMR, billing, work sequence and site reporting dashboard.",
+  "start_url": "/app.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "utilities"]
+}

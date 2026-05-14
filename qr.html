@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>WhatsApp QR Login</title>
+    <style>
+        body { background: #111; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .card { background: #222; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        #qrcode { background: #fff; padding: 20px; border-radius: 10px; margin: 20px 0; min-width:256px; min-height:256px; display:flex; align-items:center; justify-content:center; }
+        #qrcode img { width:256px; height:256px; display:block; object-fit:contain; }
+        h1 { margin-bottom: 10px; }
+        p { color: #888; margin-bottom: 30px; }
+        .status { font-weight: bold; color: #25d366; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>WhatsApp Login</h1>
+        <p>Scan this QR code with your phone to link the bot</p>
+        <div id="qrcode"><img id="qrimg" src="/whatsapp-qr.png" alt="WhatsApp QR"></div>
+        <div id="msg">Waiting for QR code...</div>
+    </div>
+
+    <script>
+        const qrContainer = document.getElementById("qrcode");
+        const qrImg = document.getElementById("qrimg");
+        const msg = document.getElementById("msg");
+        let lastQR = "";
+
+        async function checkQR() {
+            try {
+                const res = await fetch('/api/whatsapp/qr');
+                const data = await res.json();
+                
+                if (data.qr && data.qr !== lastQR) {
+                    lastQR = data.qr;
+                    qrContainer.innerHTML = '<img id="qrimg" src="/whatsapp-qr.png?t=' + Date.now() + '" alt="WhatsApp QR">';
+                    msg.innerHTML = "QR Code Loaded. <span class='status'>Ready to Scan</span>";
+                } else if (data.status === 'ready') {
+                    qrContainer.innerHTML = "✅";
+                    qrContainer.style.fontSize = "100px";
+                    msg.innerHTML = "<span class='status'>Logged In Successfully!</span>";
+                } else if (data.status === 'qr') {
+                    const img = qrContainer.querySelector("img");
+                    if (img) img.src = "/whatsapp-qr.png?t=" + Date.now();
+                    msg.innerHTML = "QR Code Loaded. <span class='status'>Ready to Scan</span>";
+                } else {
+                    msg.innerHTML = "Waiting for QR code...";
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        setInterval(checkQR, 3000);
+        checkQR();
+    </script>
+</body>
+</html>

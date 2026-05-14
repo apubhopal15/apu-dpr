@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="104" fill="#0d1117"/>
+  <rect x="42" y="42" width="428" height="428" rx="82" fill="#161b22" stroke="#f0a500" stroke-width="18"/>
+  <path d="M120 350 202 150h48l82 200h-48l-16-42h-86l-16 42h-46Zm78-82h54l-27-72-27 72Z" fill="#f0a500"/>
+  <path d="M344 160h42v190h-42z" fill="#e6edf3"/>
+  <path d="M344 160h42v40h-42z" fill="#3fb950"/>
+  <text x="256" y="420" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" fill="#e6edf3">DPR</text>
+</svg>

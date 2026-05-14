@@ -1,0 +1,20 @@
+VLDD Python App
+
+1. Open Command Prompt or PowerShell in this folder:
+   C:\Users\madan\Documents\Codex\2026-05-08\can-u-creat-mobile-app-for
+
+2. Run:
+   python vldd_python_app.py
+
+3. Open on this computer:
+   http://127.0.0.1:8080
+
+4. To give to others on same Wi-Fi:
+   Find your computer IP address and send:
+   http://YOUR-COMPUTER-IP:8080
+
+5. To use on APU server:
+   Copy this folder to server and run:
+   python vldd_python_app.py
+
+Then share the server URL with users.

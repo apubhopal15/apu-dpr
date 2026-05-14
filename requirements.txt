@@ -1,0 +1,16 @@
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+pydantic==2.7.1
+python-dotenv==1.0.1
+python-multipart==0.0.9
+python-docx==1.1.2
+openpyxl==3.1.2
+aiofiles==23.2.1
+httpx==0.27.0
+python-telegram-bot==21.3
+google-auth==2.29.0
+google-api-python-client==2.128.0
+google-generativeai
+Pillow==10.3.0
+qrcode[pil]==7.4.2
+ezdxf==1.1.4
