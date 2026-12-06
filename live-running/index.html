@@ -5531,10 +5531,15 @@ function calcTotal(){
 async function loadManpower(){
   var d = document.getElementById('mpDate').value; if(!d) return;
   var data = await api('GET','/api/manpower/'+d);
-  var el = document.getElementById('mpTable'); 
+  var el = document.getElementById('mpTable');
   var sum = document.getElementById('mpSummary');
   if(!el) return;
-  if(!data || !data.length){ el.innerHTML = '<div class="empty">No manpower for this date.</div>'; if(sum) sum.innerHTML = ''; return; }
+  if(!Array.isArray(data)){
+    el.innerHTML = '<div class="empty" style="color:var(--red);">Server load failed: '+esc(data && (data.detail || data.error || data.message) || 'Invalid server response')+'</div>';
+    if(sum) sum.innerHTML = '';
+    return;
+  }
+  if(!data.length){ el.innerHTML = '<div class="empty">No manpower for this date.</div>'; if(sum) sum.innerHTML = ''; return; }
   var totSup=0, totE=0, totS=0, totU=0, totAll=0;
   data.forEach(function(r){
     totSup += (parseInt(r.supervisor)||0);
@@ -5566,10 +5571,14 @@ async function addManpower(){
   var sp = document.getElementById('mpSup').value || 0;
   var eg = document.getElementById('mpEng').value || 0;
   if(!d || !v){ toast('Date and Vendor required', 'err'); return; }
-  await api('POST', '/api/manpower/'+d, {vendor:v, supervisor:sp, engineer:eg, skilled:s, unskilled:u});
-  toast('[DONE] Manpower added');
+  var result = await api('POST', '/api/manpower/'+d, {vendor:v, supervisor:sp, engineer:eg, skilled:s, unskilled:u});
+  if(!result || result.ok !== true){
+    toast('SAVE FAILED: '+(result && (result.detail || result.error || result.message) || 'Server did not confirm saving'), 'err');
+    return;
+  }
+  toast('[DONE] Manpower saved on server');
   ['mpVendor','mpSkilled','mpUnskilled','mpSup','mpEng','mpTotal'].forEach(id => { var e=document.getElementById(id); if(e) e.value=''; });
-  loadManpower();
+  await loadManpower();
 }
 
 async function delMP(idx){
