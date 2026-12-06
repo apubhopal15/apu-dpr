@@ -8006,7 +8006,10 @@ async function updateHealth() {
     var bar = document.getElementById('healthBar');
     try {
         const data = await api('GET', '/api/health');
-        const online = !!data.online;
+        // The legacy Node health endpoint returns {ok,time,date}; the newer
+        // dashboard expects richer telemetry. Treat a successful API response
+        // as online unless the server explicitly reports online:false.
+        const online = data.online === false ? false : (data.online === true || data.ok === true);
         const safe = String(data.safeLevel || 'SAFE');
         var safeColor = safe === 'SAFE' ? 'var(--green)' : safe === 'WARNING' ? 'var(--yellow)' : 'var(--red)';
         if (bar) bar.style.borderTopColor = safeColor;
@@ -8014,10 +8017,10 @@ async function updateHealth() {
         document.getElementById('healthStatus').style.color = online ? 'var(--green)' : 'var(--red)';
         document.getElementById('healthSafe').textContent = safe;
         document.getElementById('healthSafe').style.color = safeColor;
-        document.getElementById('healthCpu').textContent = (data.cpu ?? '--') + '% / ' + ((data.load && data.load['1m']) || '--');
-        document.getElementById('healthMem').textContent = (data.mem ?? '--') + '%';
-        document.getElementById('healthDisk').textContent = (data.disk ?? '--') + '% / ' + (data.diskFreeGb ?? '--') + 'GB';
-        document.getElementById('healthUptime').textContent = data.uptime || 'online';
+        document.getElementById('healthCpu').textContent = data.cpu == null ? '--' : data.cpu + '% / ' + ((data.load && data.load['1m']) || '--');
+        document.getElementById('healthMem').textContent = data.mem == null ? '--' : data.mem + '%';
+        document.getElementById('healthDisk').textContent = data.disk == null ? '--' : data.disk + '% / ' + (data.diskFreeGb ?? '--') + 'GB';
+        document.getElementById('healthUptime').textContent = data.uptime || (data.time ? 'API OK' : 'online');
         var bots = Array.isArray(data.bots) ? data.bots : [];
         document.getElementById('healthBots').innerHTML = bots.map(function(b) {
             var ok = b.status === 'online';
