@@ -1,4 +1,5 @@
 import os
+import asyncio
 import json
 import html
 import datetime
@@ -7749,6 +7750,81 @@ try:
     logger.info("WorkTracker router loaded")
 except Exception as exc:
     logger.error("WorkTracker router failed to load: %s", exc, exc_info=True)
+
+# --- MADAN AI: Rust service proxy ---
+# The browser talks to this same-origin FastAPI app. Rust remains loopback-only
+# on the server, so mobile browsers never try to connect to their own localhost.
+MADAN_AI_RUST_BASE_URL = os.getenv("MADAN_AI_RUST_URL", "http://127.0.0.1:3101").rstrip("/")
+
+async def _madan_ai_rust_request(endpoint: str, payload: Optional[Dict[str, Any]] = None):
+    encoded = None
+    headers = {"Accept": "application/json"}
+    if payload is not None:
+        encoded = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        if len(encoded) > 32 * 1024:
+            raise HTTPException(status_code=413, detail="Request is too large for Madan AI.")
+        headers["Content-Type"] = "application/json"
+
+    def _send():
+        request = urllib.request.Request(
+            MADAN_AI_RUST_BASE_URL + "/" + endpoint.lstrip("/"),
+            data=encoded,
+            headers=headers,
+            method="POST" if encoded is not None else "GET",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=6) as response:
+                raw = response.read().decode("utf-8", "replace")
+                try:
+                    return response.status, json.loads(raw) if raw else {}
+                except Exception:
+                    return response.status, {"detail": raw[:1000]}
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", "replace")
+            try:
+                body = json.loads(raw) if raw else {}
+            except Exception:
+                body = {"detail": raw[:1000]}
+            return exc.code, body
+        except (urllib.error.URLError, TimeoutError) as exc:
+            logger.warning("Madan AI Rust service unavailable: %s", str(exc))
+            return 503, {"detail": "Madan AI Rust service is unavailable. Check the apu-madan-ai-rust service."}
+        except Exception:
+            logger.exception("Madan AI Rust proxy request failed")
+            return 502, {"detail": "Madan AI Rust service request failed."}
+
+    loop = asyncio.get_running_loop()
+    status_code, result = await loop.run_in_executor(None, _send)
+    if status_code >= 400:
+        detail = result.get("detail", result) if isinstance(result, dict) else result
+        raise HTTPException(status_code=status_code, detail=detail)
+    return result
+
+
+@app.get("/api/madan-ai/health")
+async def madan_ai_rust_health():
+    return await _madan_ai_rust_request("health")
+
+
+@app.get("/api/madan-ai/config")
+async def madan_ai_rust_config():
+    return await _madan_ai_rust_request("api/config")
+
+
+@app.post("/api/madan-ai/analyse")
+async def madan_ai_rust_analyse(payload: Dict[str, Any] = Body(...)):
+    return await _madan_ai_rust_request("api/analyse", payload)
+
+
+@app.post("/api/madan-ai/dpr-draft")
+async def madan_ai_rust_dpr_draft(payload: Dict[str, Any] = Body(...)):
+    return await _madan_ai_rust_request("api/dpr-draft", payload)
+
+
+@app.post("/api/madan-ai/water-flow")
+async def madan_ai_rust_water_flow(payload: Dict[str, Any] = Body(...)):
+    return await _madan_ai_rust_request("api/water-flow", payload)
+
 
 # --- STATIC FILES ---
 @app.get("/", response_class=HTMLResponse)
