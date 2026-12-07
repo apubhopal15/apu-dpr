@@ -589,7 +589,7 @@ details summary:hover{color:var(--text);}
       <div><label>Actual clear internal diameter (mm), optional</label><input id="madanFlowBore" type="number" min="0" step="any" placeholder="Actual bore, not nominal DN"></div>
       <div style="display:flex;align-items:end;"><button class="btn bp" onclick="madanCalculateFlow()">Calculate flow</button></div>
     </div>
-    <div id="madanFlowResult" style="font-size:13px;line-height:1.8;margin-top:10px;"></div>
+    <div id="madanFlowResult" style="font-size:13px;line-height:1.8;white-space:pre-line;margin-top:10px;"></div>
     <p style="font-size:10px;color:var(--yellow);margin-top:8px;">Velocity is calculated only when actual clear internal diameter is entered. This is not a design/compliance check.</p>
   </div>
   <div style="font-size:10px;color:var(--muted);text-align:center;padding:4px 0 16px;">Madan AI Rust Beta · Stateless processing · No project database writes</div>
@@ -2423,6 +2423,7 @@ function showPage(id, el){
     if(id==='output') loadOutputBoqArea();
     if(id==='billing') loadBilling();
     if(id==='technical') loadTechnical();
+    if(id==='madan-ai' && typeof madanLoadHealth === 'function') madanLoadHealth();
     if(id==='advisory') loadAdvisoryNotes();
     if(id==='tools-list') loadToolsList();
     if(id==='executive') { refreshExecutiveData(); }
