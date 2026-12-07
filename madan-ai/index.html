@@ -10,8 +10,10 @@ body{margin:0;padding:28px}.wrap{max-width:900px;margin:auto}
 header,.panel{background:white;border:1px solid #dce2ea;border-radius:14px;padding:20px;margin-bottom:16px}
 h1{margin:0 0 6px;font-size:26px}p{line-height:1.5}.muted{color:#5b6575}
 textarea{width:100%;min-height:120px;box-sizing:border-box;border:1px solid #b9c3d0;border-radius:9px;padding:12px;font:16px inherit}
-button{border:0;border-radius:8px;padding:11px 16px;margin:8px 8px 0 0;background:#174ea6;color:white;font-weight:600;cursor:pointer}
-button.secondary{background:#e8edf5;color:#172033}button:disabled{opacity:.55;cursor:not-allowed}
+button,select{border:0;border-radius:8px;padding:11px 16px;margin:8px 8px 0 0}
+button{background:#174ea6;color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e8edf5;color:#172033}button:disabled{opacity:.55;cursor:not--allowed}
+select{border:1px solid #b9c3d0;background:white}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{background:#f7f9fc;border-radius:9px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 .tag{display:inline-block;background:#e8f0fe;border-radius:20px;padding:4px 9px;margin:3px;font-size:13px}
 .warn{background:#fff7e6;border-left:4px solid #d99a18;padding:12px;border-radius:6px}
@@ -20,12 +22,15 @@ button.secondary{background:#e8edf5;color:#172033}button:disabled{opacity:.55;cu
 </head>
 <body><main class="wrap">
 <header><h1>Madan AI</h1><div class="muted">Technical Voice Intelligence · Hindi / English / Hinglish</div>
-<p>Speak or type. The original transcript is preserved separately from any suggested correction.</p></header>
+<p>Speak or type. Your original transcript stays separate from suggested corrections.</p></header>
 <section class="panel">
-<label for="speech"><strong>Original transcript</strong></label>
+<label for="language"><strong>Speech language</strong></label>
+<select id="language"><option value="hi-IN">Hindi / Hinglish</option><option value="en-IN">Indian English</option><option value="en-GB">English (UK)</option></select>
+<br><label for="speech"><strong>Original transcript</strong></label>
 <textarea id="speech" placeholder="Speak or type an MEP/site sentence..."></textarea>
 <div><button id="mic">Start microphone</button><button id="stop" class="secondary" disabled>Stop</button><button id="analyse">Check wording</button></div>
 <p id="micStatus" class="muted" aria-live="polite">Microphone is off. Press Start microphone when ready.</p>
+<p class="muted">Speech recognition is provided by your browser and may require an internet connection. Review the transcript for errors before using it.</p>
 </section>
 <section class="panel">
 <div class="grid"><div><strong>Verbatim original</strong><div id="original" class="box">—</div></div>
@@ -37,16 +42,29 @@ button.secondary{background:#e8edf5;color:#172033}button:disabled{opacity:.55;cu
 </main>
 <script>
 const input=document.querySelector('#speech'), mic=document.querySelector('#mic'), stop=document.querySelector('#stop');
-const status=document.querySelector('#micStatus');
+const status=document.querySelector('#micStatus'), language=document.querySelector('#language');
 let recognition=null, finalText='';
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){
- recognition=new SpeechRecognition(); recognition.continuous=true; recognition.interimResults=true; recognition.lang='hi-IN';
- recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}input.value=finalText+interim;};
- recognition.onerror=e=>status.textContent='Microphone transcription error: '+e.error+'. You can type the transcript instead.';
- recognition.onend=()=>{mic.disabled=false;stop.disabled=true;status.textContent='Microphone stopped. Review the original transcript before checking.';};
-}else{mic.disabled=true;status.textContent='This browser does not support Web Speech recognition. Use Edge/Chrome or type your text.';}
-mic.onclick=()=>{if(!recognition)return;finalText=input.value.trim()?(input.value.trim()+' '):'';recognition.start();mic.disabled=true;stop.disabled=false;status.textContent='Listening… speech service/network may be required.';};
+ recognition=new SpeechRecognition(); recognition.continuous=true; recognition.interimResults=true;
+ recognition.onresult=e=>{
+  let interim='';
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const result=e.results[i], spoken=result[0].transcript;
+   if(result.isFinal) finalText+=spoken+' '; else interim+=spoken;
+  }
+  input.value=finalText+interim;
+ };
+ recognition.onerror=e=>{status.textContent='Microphone error: '+e.error+'. You can type the transcript instead.';};
+ recognition.onend=()=>{mic.disabled=false;stop.disabled=true;status.textContent='Microphone stopped. Review the transcript before checking.';};
+}else{mic.disabled=true;status.textContent='Speech recognition is not supported in this browser. Use Edge/Chrome or type your text.';}
+mic.onclick=()=>{
+ if(!recognition)return;
+ finalText=input.value.trim()?(input.value.trim()+' '):'';
+ recognition.lang=language.value;
+ try{recognition.start();mic.disabled=true;stop.disabled=false;status.textContent='Listening… speak clearly. Browser speech service/network may be required.';}
+ catch(e){status.textContent='Could not start microphone: '+e.message;}
+};
 stop.onclick=()=>{if(recognition)recognition.stop();};
 document.querySelector('#analyse').onclick=async()=>{
  const original=input.value;if(!original.trim()){alert('Please speak or enter text first.');return;}
