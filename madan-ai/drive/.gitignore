@@ -1,1 +1,2 @@
 credentials.json\ntoken.json\ndrive_index.json\n*.log\n
+drive_text_index.json
