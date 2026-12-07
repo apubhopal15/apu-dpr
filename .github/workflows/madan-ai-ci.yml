@@ -1,0 +1,27 @@
+name: Madan AI checks
+
+on:
+  push:
+    branches:
+      - feature/madan-ai-core
+  pull_request:
+    branches:
+      - feature/madan-ai-core
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile Madan AI modules
+        run: python -m compileall -q madan-ai
+      - name: Test Madan AI core and HTTP API
+        run: python -m unittest discover -s madan-ai/tests -v
