@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -31,7 +31,7 @@ GLOSSARY = {
     "ht": ("HT", "High Tension", "Electrical", "Confirm voltage class in approved project documents."),
     "lt": ("LT", "Low Tension", "Electrical", "Confirm voltage class in approved project documents."),
     "css": ("CSS", "Centralized Sub Station", "Electrical", "APU project-specific abbreviation; verify approved legend."),
-    "rmU".lower(): ("RMU", "Ring Main Unit", "Electrical", "Recognized electrical term."),
+    "rmu": ("RMU", "Ring Main Unit", "Electrical", "Recognized electrical term."),
     "vcb": ("VCB", "Vacuum Circuit Breaker", "Electrical", "Recognized electrical term."),
     "acb": ("ACB", "Air Circuit Breaker", "Electrical", "Recognized electrical term."),
     "mccb": ("MCCB", "Moulded Case Circuit Breaker", "Electrical", "Recognized electrical term."),
@@ -47,9 +47,9 @@ GLOSSARY = {
     "mcc": ("MCC", "Motor Control Centre", "Electrical", "Recognized electrical term."),
     "pcc": ("PCC", "Power Control Centre", "Electrical", "Confirm context; PCC may have other meanings."),
     "ups": ("UPS", "Uninterruptible Power Supply", "Electrical", "Recognized electrical term."),
-    "slD".lower(): ("SLD", "Single Line Diagram", "Electrical", "Recognized drawing term."),
+    "sld": ("SLD", "Single Line Diagram", "Electrical", "Recognized drawing term."),
     "db": ("DB", "Distribution Board", "Electrical", "Confirm context; DB may have other meanings."),
-    "smdB".lower(): ("SMDB", "Sub Main Distribution Board", "Electrical", "Recognized electrical term."),
+    "smdb": ("SMDB", "Sub Main Distribution Board", "Electrical", "Recognized electrical term."),
     "pdb": ("PDB", "Power Distribution Board", "Electrical", "Confirm project naming convention."),
     "ldb": ("LDB", "Lighting Distribution Board", "Electrical", "Confirm project naming convention."),
     "stp": ("STP", "Sewage Treatment Plant", "PHE", "Recognized PHE term."),
@@ -68,7 +68,6 @@ GLOSSARY = {
     "chws": ("CHWS", "Chilled Water Supply", "HVAC", "Confirm project pipe-tag convention."),
     "chwr": ("CHWR", "Chilled Water Return", "HVAC", "Confirm project pipe-tag convention."),
     "chw": ("CHW", "Chilled Water", "HVAC", "Recognized HVAC term."),
-    "ahu": ("AHU", "Air Handling Unit", "HVAC", "Recognized HVAC term."),
     "esp": ("ESP", "External Static Pressure", "HVAC", "Confirm fan/AHU schedule context."),
     "cfm": ("CFM", "Cubic Feet per Minute", "HVAC", "Airflow unit."),
     "tr": ("TR", "Ton of Refrigeration", "HVAC", "Cooling-capacity unit; confirm context."),
