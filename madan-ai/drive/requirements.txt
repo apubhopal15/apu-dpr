@@ -1,1 +1,5 @@
 google-api-python-client>=2.150,<3\ngoogle-auth>=2.35,<3\ngoogle-auth-oauthlib>=1.2,<2\ngoogle-auth-httplib2>=0.2,<1\n
+pypdf>=5,<7
+python-docx>=1.1,<2
+openpyxl>=3.1,<4
+python-pptx>=1.0,<2
