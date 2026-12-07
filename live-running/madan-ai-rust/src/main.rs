@@ -363,6 +363,16 @@ mod tests {
         assert!(personal.technical_terms.is_empty());
     }
 
+
+    #[test]
+    fn recognizes_cubic_metres_per_hour_with_spacing_variants() {
+        let result = analyse(AnalyseRequest {
+            text: "Water meter flow is 12 m3/h".into(),
+            workspace: "apu".into(),
+        }).unwrap();
+        assert!(result.technical_terms.iter().any(|t| t.term == "m³/h"));
+    }
+
     #[test]
     fn creates_dpr_without_saving_or_submitting() {
         let result = make_dpr_draft(DprRequest {
