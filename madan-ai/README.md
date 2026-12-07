@@ -1,45 +1,85 @@
-# Madan AI — Local Voice Intelligence Starter
+# Madan AI — Local Voice and MEP Assistant
 
-This is an isolated Windows-first prototype. It does not modify the APU production application or server.
+Madan AI is a Windows-first, local-only assistant for speech transcription, conservative wording checks, MEP terminology hints and APU MEP DPR drafting. It does not alter the APU production application or server.
 
-## Current scope
-- Local web interface served from the laptop.
-- Browser microphone transcription through the browser SpeechRecognition API where supported.
-- Hindi/English/Hinglish transcript input.
-- Separate verbatim original and corrected output.
-- Starter MEP glossary and rule-based terminology hints.
-- Explanations are explicitly marked as language/terminology suggestions, not engineering approval.
+## Current features
 
-## Requirements
-- Windows 10/11
-- Python 3.13+
-- Microsoft Edge or Google Chrome
-- Microphone permission in the browser
-
-No third-party Python packages are required for this starter.
+- Browser microphone transcription with Hindi/Hinglish, Indian English and UK English choices (browser speech recognition support/network may be required).
+- Verbatim original transcript preserved separately from any suggested wording.
+- Conservative wording rules; no generative AI or third-party API is called by this core application.
+- APU workspace with MEP glossary hints across HVAC, electrical, PHE, fire/life safety, ELV and site safety.
+- Personal workspace with APU/MEP glossary hints disabled.
+- APU daily progress report draft form with name, date, area, today's work, tomorrow's plan, manpower, materials received/required and dependencies.
+- Copy and print draft; no DPR submission, database write or transcript persistence.
+- HTTP health/config endpoints and Windows start/stop/check scripts.
 
 ## Run on Windows PowerShell
+
+From the repository root:
+
 ```powershell
-Set-Location C:\MadanAI
-git clone --branch feature/openjarvis-personal-apu https://github.com/apubhopal15/apu-dpr.git repo
-Set-Location .\repo\madan-ai
-python app.py
+Set-Location C:\MadanAI\repo
+C:\MadanAI\.venv313\Scripts\python.exe .\madan-ai\app.py
 ```
 
 Open http://127.0.0.1:8765 in Edge or Chrome.
 
-If you already cloned the repository, use:
+### One-click start
+
+Double-click `madan-ai\scripts\Start-Madan-AI.bat` or run:
+
 ```powershell
-git pull origin feature/openjarvis-personal-apu
-Set-Location .\madan-ai
-python app.py
+powershell -ExecutionPolicy Bypass -File .\madan-ai\scripts\start-madan-ai.ps1
 ```
 
-## Microphone and privacy
-- Microphone starts only after the user presses **Start microphone**.
-- The browser may use its own speech service; network access may be required.
-- This prototype does not save audio or transcripts to disk.
-- The local server binds to 127.0.0.1 only and is not exposed to the network.
+Status check:
 
-## Important limitations
-This is a first runnable scaffold, not the completed OpenJarvis/ECC integration and not an engineering verification system. The glossary is deliberately conservative. Unknown or ambiguous terms are flagged for confirmation. Never use its suggestions as a substitute for approved drawings, specifications, BOQ, manufacturer data, or site verification.
+```powershell
+.\madan-ai\scripts\check-madan-ai.ps1
+```
+
+Stop only the Madan AI process:
+
+```powershell
+.\madan-ai\scripts\stop-madan-ai.ps1
+```
+
+The launcher reuses a healthy Madan AI instance and refuses to stop or take over an unrelated service already using port 8765. Logs, if startup fails, are written to the Windows TEMP folder as `madan-ai.stdout.log` and `madan-ai.stderr.log`.
+
+## API endpoints
+
+- `GET /api/health` — local service health and version.
+- `GET /api/config` — supported workspaces, languages and local features.
+- `POST /api/analyse` — conservative wording and glossary check; request: `{"text":"...","workspace":"apu"}`.
+- `POST /api/correct` — backward-compatible alias for `/api/analyse`.
+- `POST /api/dpr-draft` — formats supplied DPR fields into a reviewable draft.
+
+All APIs bind to loopback only. Requests and transcripts are not stored by the app. The browser speech engine may process audio through its own service; review browser privacy settings.
+
+## Run tests
+
+```powershell
+C:\MadanAI\.venv313\Scripts\python.exe -m unittest discover -s .\madan-ai\tests -v
+$env:PYTHONPATH = "madan-ai\drive"
+C:\MadanAI\.venv313\Scripts\python.exe -m unittest discover -s .\madan-ai\drive -p "test_*.py" -v
+```
+
+GitHub Actions also runs compile and regression tests on pushes to this feature branch.
+
+## Important limitations and safety
+
+- The core is deterministic and rule-based. It is not a conversational LLM, does not translate arbitrary Hinglish into fluent English, and does not claim a target accuracy.
+- Browser speech-to-text may mishear technical terms. Always review the original transcript.
+- Glossary matches indicate recognized vocabulary only; ambiguous abbreviations require drawing/specification context.
+- No design calculations, BOQ quantity validation, drawing compliance, safety approval or engineering verification is performed.
+- DPR output is a draft only. Review it before pasting into the official system. No production writes, contractor messages or submissions occur.
+- The server binds to `127.0.0.1`; it is not accessible from another phone or computer on the LAN. Do not expose it publicly.
+- The Google Drive connector is a separate optional module and is not needed to run these voice/DPR features. Drive authorization and actual indexing remain pending.
+- OpenJarvis model integration, authenticated mobile access and APU production read-only integration are not yet installed or deployed.
+
+## Development environment
+
+- Windows 10/11
+- Python 3.13 recommended
+- Microsoft Edge or Google Chrome
+- Git
