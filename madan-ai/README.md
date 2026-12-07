@@ -11,6 +11,7 @@ A Windows-first local application for voice transcription, conservative wording 
 - APU MEP DPR draft builder with missing values clearly marked.
 - Water-meter average-flow calculator from cumulative m³ readings; optional velocity using actual clear internal pipe diameter.
 - Responsive browser UI, copy/print support, health endpoints and Windows start/stop scripts.
+- Read-only Windows hardware readiness diagnostic and a separate OpenJarvis installation plan.
 
 ## Start on Windows
 
@@ -42,7 +43,9 @@ The launcher reuses a healthy Madan AI process and will not take over an unrelat
 - `POST /api/dpr-draft` — creates a reviewable DPR draft; does not submit it.
 - `POST /api/water-flow` — computes average m³/h and L/min; optional m/s velocity calculation uses actual internal diameter.
 
-## OpenJarvis next phase\n\nOpenJarvis is not installed or connected yet. Review `docs/OPENJARVIS_WINDOWS_SETUP.md` and run `scripts\\check-openjarvis-readiness.ps1` before installation. Do not install a local model until the laptop is stable and its actual RAM, GPU and free disk are checked.\n\n## Tests
+## OpenJarvis next phase
+
+OpenJarvis is not installed or connected yet. Review `docs/OPENJARVIS_WINDOWS_SETUP.md` and run `scripts\\check-openjarvis-readiness.ps1` before installation. Do not install a local model until the laptop is stable and its actual RAM, GPU and free disk are checked.\n\n## Tests
 
 ```powershell
 C:\MadanAI\.venv313\Scripts\python.exe -m unittest discover -s .\madan-ai\tests -v
