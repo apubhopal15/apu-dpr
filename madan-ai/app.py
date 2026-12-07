@@ -85,19 +85,19 @@ GLOSSARY = {
 }
 
 SAFE_REPLACEMENTS = [
-    (re.compile(r"\\bair\\s*flow\\b", re.I), "airflow",
+    (re.compile(r"\bair\s*flow\b", re.I), "airflow",
      "In HVAC documentation, “airflow” is normally written as one word."),
-    (re.compile(r"\\bc\\s*f\\s*m\\b", re.I), "CFM",
+    (re.compile(r"\bc\s*f\s*m\b", re.I), "CFM",
      "The airflow unit is conventionally written as CFM."),
-    (re.compile(r"\\bkg\\s*/\\s*cm2\\b", re.I), "kg/cm²",
+    (re.compile(r"\bkg\s*/\s*cm2\b", re.I), "kg/cm²",
      "Standardized unit typography; verify that this is the specified pressure unit."),
-    (re.compile(r"\\bwork is going on\\b", re.I), "work is in progress",
+    (re.compile(r"\bwork is going on\b", re.I), "work is in progress",
      "“Work is in progress” is more suitable for a concise formal site update."),
 ]
 
 def _matches_term(text: str, term: str) -> bool:
     if term == "m3/h":
-        return bool(re.search(r"(?<![A-Za-z0-9])m\\s*3\\s*/\\s*h(?![A-Za-z0-9])", text, re.I))
+        return bool(re.search(r"(?<![A-Za-z0-9])m\s*3\s*/\s*h(?![A-Za-z0-9])", text, re.I))
     if len(term) <= 3:
         return bool(re.search(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", text, re.I))
     return bool(re.search(rf"(?<![A-Za-z0-9]){re.escape(term)}(?![A-Za-z0-9])", text, re.I))
@@ -178,7 +178,7 @@ def make_dpr_draft(payload: dict) -> dict:
         lines.append(value if value else "Not provided")
         lines.append("")
     return {
-        "draft": "\\n".join(lines).strip(),
+        "draft": "\n".join(lines).strip(),
         "fields": normalized,
         "saved": False,
         "submitted": False,
@@ -248,7 +248,7 @@ def main() -> None:
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\\nStopping Madan AI.")
+        print("\nStopping Madan AI.")
     finally:
         server.server_close()
 
