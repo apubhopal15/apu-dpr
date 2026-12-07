@@ -1,0 +1,31 @@
+name: Madan AI checks
+
+on:
+  push:
+    branches:
+      - feature/openjarvis-personal-apu
+  pull_request:
+    branches:
+      - feature/openjarvis-personal-apu
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile Madan AI modules
+        run: python -m compileall -q madan-ai
+      - name: Test Madan AI core and HTTP API
+        run: python -m unittest discover -s madan-ai/tests -v
+      - name: Test Drive metadata and content search helpers
+        env:
+          PYTHONPATH: madan-ai/drive
+        run: python -m unittest discover -s madan-ai/drive -p "test_*.py" -v
