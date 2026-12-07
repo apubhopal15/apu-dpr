@@ -5584,9 +5584,14 @@ async function addManpower(){
 
 async function delMP(idx){
   var d = document.getElementById('mpDate').value;
-  if(!confirm('Delete this entry?')) return;
-  await api('DELETE', '/api/manpower/'+d+'/'+idx);
-  toast('🗑️ Deleted'); loadManpower();
+  if(!d || !confirm('Delete this entry?')) return;
+  var result = await api('DELETE', '/api/manpower/'+d+'/'+idx);
+  if(!result || result.ok !== true){
+    toast('DELETE FAILED: '+(result && (result.detail || result.error || result.message) || 'Server did not confirm deletion'), 'err');
+    return;
+  }
+  toast('🗑️ Deleted from server');
+  await loadManpower();
 }
 
 // ── PERMITS LOGIC ────────────────────────────
