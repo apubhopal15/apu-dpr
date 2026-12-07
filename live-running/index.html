@@ -5524,8 +5524,9 @@ function calcTotal(){
   var s = parseInt(document.getElementById('mpSkilled').value) || 0;
   var u = parseInt(document.getElementById('mpUnskilled').value) || 0;
   var sp = parseInt(document.getElementById('mpSup').value) || 0;
+  var eg = parseInt(document.getElementById('mpEng').value) || 0;
   var totEl = document.getElementById('mpTotal');
-  if(totEl) totEl.value = s + u + sp;
+  if(totEl) totEl.value = s + u + sp + eg;
 }
 
 async function loadManpower(){
