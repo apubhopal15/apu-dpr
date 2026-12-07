@@ -1184,10 +1184,10 @@ details summary:hover{color:var(--text);}
     <div class="card-header">➕ Add Manpower</div>
     <div class="g6" style="grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr 1fr;">
       <div><label>Vendor / Agency</label><input id="mpVendor" placeholder="Vendor Name"></div>
-      <div><label>Supervisor</label><input id="mpSup" type="number" value="0"></div>
-      <div><label>Engineer</label><input id="mpEng" type="number" value="0"></div>
-      <div><label>Skilled</label><input id="mpSkilled" type="number" value="0"></div>
-      <div><label>Unskilled</label><input id="mpUnskilled" type="number" value="0"></div>
+      <div><label>Supervisor</label><input id="mpSup" type="number" value="0" oninput="calcTotal()"></div>
+      <div><label>Engineer</label><input id="mpEng" type="number" value="0" oninput="calcTotal()"></div>
+      <div><label>Skilled</label><input id="mpSkilled" type="number" value="0" oninput="calcTotal()"></div>
+      <div><label>Unskilled</label><input id="mpUnskilled" type="number" value="0" oninput="calcTotal()"></div>
       <div><label>Total</label><input id="mpTotal" type="number" readonly style="color:var(--accent);font-weight:700;"></div>
       <div style="display:flex; align-items:flex-end;"><button class="btn bp bfull" onclick="addManpower()">Add Row</button></div>
     </div>
