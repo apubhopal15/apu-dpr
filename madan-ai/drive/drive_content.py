@@ -27,8 +27,14 @@ GOOGLE_SLIDE = "application/vnd.google-apps.presentation"
 GOOGLE_FOLDER = "application/vnd.google-apps.folder"
 
 def download_bytes(service, item: dict[str, Any]) -> bytes:
-    request = (service.files().export_media(fileId=item["id"], mimeType="text/plain")
-               if item.get("mimeType") == GOOGLE_DOC
+    mime = item.get("mimeType")
+    export_types = {
+        GOOGLE_DOC: "text/plain",
+        GOOGLE_SHEET: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        GOOGLE_SLIDE: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    }
+    request = (service.files().export_media(fileId=item["id"], mimeType=export_types[mime])
+               if mime in export_types
                else service.files().get_media(fileId=item["id"], supportsAllDrives=True))
     buffer = io.BytesIO()
     downloader = MediaIoBaseDownload(buffer, request, chunksize=1024 * 1024)
