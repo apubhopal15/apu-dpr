@@ -13,12 +13,12 @@ try {
 $listener = Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue
 if ($listener) { throw "Port 8765 is already in use by another service. Madan AI was not started." }
 $Python = "C:\MadanAI\.venv313\Scripts\python.exe"
-$PythonArgs = @("app.py")
+$PythonArgs = @((Join-Path $AppDir "app.py"))
 if (-not (Test-Path $Python)) {
     $pyLauncher = Get-Command py.exe -ErrorAction SilentlyContinue
     if ($pyLauncher) {
         $Python = $pyLauncher.Source
-        $PythonArgs = @("-3.13", "app.py")
+        $PythonArgs = @("-3.13", (Join-Path $AppDir "app.py"))
     } else {
         $pythonCmd = Get-Command python.exe -ErrorAction SilentlyContinue
         if (-not $pythonCmd) { throw "Python 3.13 not found. Install Python 3.13 or create C:\MadanAI\.venv313." }
