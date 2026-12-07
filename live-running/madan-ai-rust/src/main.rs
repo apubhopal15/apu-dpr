@@ -115,7 +115,7 @@ fn compiled_glossary() -> &'static Vec<(Regex, &'static GlossaryEntry)> {
     COMPILED.get_or_init(|| {
         GLOSSARY.iter().map(|entry| {
             let pattern = if entry.key == "m3/h" {
-                r"(?i)(^|[^A-Za-z0-9])m\\s*3\\s*/\\s*h($|[^A-Za-z0-9])".to_owned()
+                r"(?i)(^|[^A-Za-z0-9])m\s*3\s*/\s*h($|[^A-Za-z0-9])".to_owned()
             } else {
                 word_boundary_pattern(entry.key)
             };
