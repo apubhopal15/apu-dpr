@@ -20,7 +20,7 @@ from googleapiclient.errors import HttpError
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parent
-CLIENT_FILE = Path(os.environ.get("MADAN_DRIVE_CLIENT_FILE", PROJECT_ROOT / "credentials.json"))
+CLIENT_FILE = Path(os.environ.get("MADAN_DRIVE_CLIENT_FILE", ROOT / "credentials.json"))
 TOKEN_FILE = Path(os.environ.get("MADAN_DRIVE_TOKEN_FILE", ROOT / "token.json"))
 INDEX_FILE = Path(os.environ.get("MADAN_DRIVE_INDEX_FILE", ROOT / "drive_index.json"))
 FOLDER_ID = os.environ.get("MADAN_DRIVE_FOLDER_ID", "15IUdx7QUk1vUCQummK6vFFWO2-3mytKe")
