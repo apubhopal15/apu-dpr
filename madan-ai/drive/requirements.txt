@@ -1,0 +1,1 @@
+google-api-python-client>=2.150,<3\ngoogle-auth>=2.35,<3\ngoogle-auth-oauthlib>=1.2,<2\ngoogle-auth-httplib2>=0.2,<1\n
