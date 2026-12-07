@@ -1,0 +1,48 @@
+name: Madan AI Rust CI
+
+on:
+  push:
+    branches:
+      - feature/apu-madan-ai-integration
+    paths:
+      - "live-running/madan-ai-rust/**"
+      - ".github/workflows/madan-ai-rust-ci.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "live-running/madan-ai-rust/**"
+      - ".github/workflows/madan-ai-rust-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  rust-check:
+    name: Format, test and release build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: live-running/madan-ai-rust
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: live-running/madan-ai-rust -> target
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run unit tests
+        run: cargo test
+
+      - name: Build optimized binary
+        run: cargo build --release

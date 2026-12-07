@@ -496,6 +496,7 @@ details summary:hover{color:var(--text);}
   <button class="tab" onclick="showPage('pvsa',this)" style="color:var(--green); font-weight:900;">📊 PVSA Report</button>
   <button class="tab" onclick="showPage('keys',this)" style="color:var(--blue); font-weight:700;">🔑 System Master</button>
   <button class="tab" onclick="showPage('executive',this)" style="color:var(--gold); font-weight:900;">🏆 Executive Dashboard</button>
+  <button class="tab" id="madanAiTab" onclick="showPage('madan-ai',this)" style="color:var(--purple);font-weight:900;">🤖 Madan AI</button>
   <a class="tab" href="/worktracker/" style="text-decoration:none; color:var(--red); font-weight:900;">🔥 Work Tracker</a>
 </nav>
 <script>
@@ -514,6 +515,85 @@ details summary:hover{color:var(--text);}
   });
 })();
 </script>
+
+<!-- MADAN AI: Rust-backed tools; no project data is saved by these actions. -->
+<div class="page" id="page-madan-ai">
+  <div class="card" style="border:1px solid var(--purple);">
+    <div class="card-header" style="color:var(--purple);font-size:14px;justify-content:space-between;">
+      <span>🤖 MADAN AI — RUST SERVICE</span>
+      <span id="madanAiStatus" class="badge bm">CHECKING</span>
+    </div>
+    <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;">
+      Voice transcription, MEP terminology and wording suggestions. Review every suggestion before using it in a site instruction or official report.
+    </p>
+    <div class="g2">
+      <div>
+        <label>Workspace</label>
+        <select id="madanWorkspace"><option value="apu">APU MEP Project</option><option value="personal">Personal</option></select>
+      </div>
+      <div>
+        <label>Voice language</label>
+        <select id="madanVoiceLang"><option value="hi-IN">Hindi</option><option value="en-IN">English (India)</option><option value="en-GB">English (UK)</option></select>
+      </div>
+    </div>
+    <label for="madanInput">Speak or type your site update</label>
+    <textarea id="madanInput" rows="4" maxlength="10000" placeholder="Example: CSS building HT panel cable termination work is in progress..." style="resize:vertical;"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;">
+      <button class="btn bdr" onclick="madanStartVoice()">🎙️ Speak</button>
+      <button class="btn bp" onclick="madanAnalyse()">Check wording</button>
+      <button class="btn be" onclick="document.getElementById('madanInput').value=''">Clear</button>
+    </div>
+    <div id="madanVoiceStatus" style="font-size:11px;color:var(--muted);margin-top:7px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Language review and MEP glossary</div>
+    <div class="g2">
+      <div><label>Original text</label><textarea id="madanOriginal" rows="4" readonly></textarea></div>
+      <div><label>Suggested wording</label><textarea id="madanCorrected" rows="4" readonly></textarea></div>
+    </div>
+    <div id="madanExplanations" style="font-size:12px;color:var(--muted);line-height:1.6;"></div>
+    <div id="madanTerms" style="margin-top:8px;"></div>
+    <p style="font-size:10px;color:var(--yellow);margin-top:10px;">Engineering verification: NOT performed. Check approved drawings, specifications, BOQ and site conditions.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">APU MEP — DPR draft builder</div>
+    <div class="g2">
+      <div><label>Name</label><input id="madanDprName" placeholder="Name"></div>
+      <div><label>Date</label><input id="madanDprDate" type="date"></div>
+    </div>
+    <div><label>Area / Building</label><input id="madanDprArea" placeholder="CSS Building / OWC / UGT Pump Room"></div>
+    <div><label>Today's work done</label><textarea id="madanDprToday" rows="2" placeholder="Work completed today"></textarea></div>
+    <div><label>Tomorrow's plan</label><textarea id="madanDprTomorrow" rows="2" placeholder="Planned work for tomorrow"></textarea></div>
+    <div class="g2">
+      <div><label>Manpower</label><input id="madanDprManpower" placeholder="Trade-wise manpower"></div>
+      <div><label>Materials received</label><input id="madanDprReceived" placeholder="Material and quantity"></div>
+    </div>
+    <div><label>Materials required</label><textarea id="madanDprRequired" rows="2"></textarea></div>
+    <div><label>Additional remarks / dependency</label><textarea id="madanDprRemarks" rows="2"></textarea></div>
+    <button class="btn bp" onclick="madanMakeDpr()">Generate draft</button>
+    <textarea id="madanDprOutput" rows="10" readonly placeholder="Draft will appear here. It is not saved or submitted." style="margin-top:10px;"></textarea>
+    <button class="btn be bs" onclick="madanCopyDpr()">Copy draft</button>
+    <p style="font-size:10px;color:var(--yellow);margin-top:8px;">Draft only — nothing is written to the official DPR database or submitted.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Water meter — average flow calculator</div>
+    <div class="g3">
+      <div><label>Previous reading (m³)</label><input id="madanFlowPrev" type="number" min="0" step="any" placeholder="100"></div>
+      <div><label>Current reading (m³)</label><input id="madanFlowCurrent" type="number" min="0" step="any" placeholder="101.5"></div>
+      <div><label>Elapsed time (minutes)</label><input id="madanFlowMinutes" type="number" min="0" step="any" placeholder="30"></div>
+    </div>
+    <div class="g2">
+      <div><label>Actual clear internal diameter (mm), optional</label><input id="madanFlowBore" type="number" min="0" step="any" placeholder="Actual bore, not nominal DN"></div>
+      <div style="display:flex;align-items:end;"><button class="btn bp" onclick="madanCalculateFlow()">Calculate flow</button></div>
+    </div>
+    <div id="madanFlowResult" style="font-size:13px;line-height:1.8;white-space:pre-line;margin-top:10px;"></div>
+    <p style="font-size:10px;color:var(--yellow);margin-top:8px;">Velocity is calculated only when actual clear internal diameter is entered. This is not a design/compliance check.</p>
+  </div>
+  <div style="font-size:10px;color:var(--muted);text-align:center;padding:4px 0 16px;">Madan AI Rust Beta · Stateless processing · No project database writes</div>
+</div>
 
 <div id="toast"></div>
 
@@ -2343,6 +2423,7 @@ function showPage(id, el){
     if(id==='output') loadOutputBoqArea();
     if(id==='billing') loadBilling();
     if(id==='technical') loadTechnical();
+    if(id==='madan-ai' && typeof madanLoadHealth === 'function') madanLoadHealth();
     if(id==='advisory') loadAdvisoryNotes();
     if(id==='tools-list') loadToolsList();
     if(id==='executive') { refreshExecutiveData(); }
@@ -8576,6 +8657,100 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('load', function(){
     navigator.serviceWorker.register('/service-worker.js').catch(function(){});
   });
+}
+</script>
+<script>
+function madanSetStatus(label, good){
+  var el=document.getElementById('madanAiStatus');
+  if(!el) return;
+  el.textContent=label;
+  el.className='badge '+(good?'bg':'bm');
+}
+async function madanApi(path, payload){
+  var options={method:payload===undefined?'GET':'POST',headers:{}};
+  if(payload!==undefined){options.headers['Content-Type']='application/json';options.body=JSON.stringify(payload);}
+  var response=await fetch('/api/madan-ai/'+path,options);
+  var data=await response.json().catch(function(){return {};});
+  if(!response.ok) throw new Error(data.detail || data.error || ('HTTP '+response.status));
+  return data;
+}
+async function madanLoadHealth(){
+  try{
+    var data=await madanApi('health');
+    madanSetStatus('RUST ONLINE · '+(data.version||''),true);
+  }catch(e){madanSetStatus('RUST SERVICE OFFLINE',false);}
+}
+function madanStartVoice(){
+  var Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){var st=document.getElementById('madanVoiceStatus');st.textContent='Voice input is not supported by this browser. Type your update instead.';return;}
+  var recognition=new Speech();
+  recognition.lang=document.getElementById('madanVoiceLang').value;
+  recognition.interimResults=false;
+  recognition.maxAlternatives=1;
+  var status=document.getElementById('madanVoiceStatus');
+  status.textContent='Listening...';
+  recognition.onresult=function(event){
+    var spoken=event.results[0][0].transcript||'';
+    var input=document.getElementById('madanInput');
+    input.value=(input.value?input.value.trim()+' ':'')+spoken;
+    status.textContent='Voice transcription added. Please review the text.';
+  };
+  recognition.onerror=function(event){status.textContent='Voice input error: '+event.error;};
+  recognition.onend=function(){if(status.textContent==='Listening...')status.textContent='Voice session ended.';};
+  recognition.start();
+}
+async function madanAnalyse(){
+  var textValue=document.getElementById('madanInput').value;
+  try{
+    var result=await madanApi('analyse',{text:textValue,workspace:document.getElementById('madanWorkspace').value});
+    document.getElementById('madanOriginal').value=result.original||'';
+    document.getElementById('madanCorrected').value=result.corrected||'';
+    document.getElementById('madanExplanations').textContent=(result.explanations||[]).join(' ');
+    var terms=result.technical_terms||[];
+    document.getElementById('madanTerms').textContent=terms.length?'Recognized terms: '+terms.map(function(t){return t.term+' — '+t.expansion;}).join(' | '):'No MEP glossary terms recognized.';
+    madanSetStatus('RUST ONLINE',true);
+  }catch(e){toast('Madan AI: '+e.message,'err');madanSetStatus('RUST SERVICE ERROR',false);}
+}
+async function madanMakeDpr(){
+  var payload={
+    name:document.getElementById('madanDprName').value,
+    date:document.getElementById('madanDprDate').value,
+    area:document.getElementById('madanDprArea').value,
+    today_work:document.getElementById('madanDprToday').value,
+    tomorrow_plan:document.getElementById('madanDprTomorrow').value,
+    manpower:document.getElementById('madanDprManpower').value,
+    materials_received:document.getElementById('madanDprReceived').value,
+    materials_required:document.getElementById('madanDprRequired').value,
+    remarks:document.getElementById('madanDprRemarks').value
+  };
+  try{
+    var result=await madanApi('dpr-draft',payload);
+    document.getElementById('madanDprOutput').value=result.draft||'';
+    toast('DPR draft generated — not saved or submitted','info');
+  }catch(e){toast('DPR draft: '+e.message,'err');}
+}
+async function madanCopyDpr(){
+  var value=document.getElementById('madanDprOutput').value;
+  if(!value){toast('Generate the draft first','err');return;}
+  try{await navigator.clipboard.writeText(value);toast('Draft copied','info');}
+  catch(e){var el=document.getElementById('madanDprOutput');el.select();document.execCommand('copy');toast('Draft copied','info');}
+}
+async function madanCalculateFlow(){
+  var payload={
+    previous_m3:Number(document.getElementById('madanFlowPrev').value),
+    current_m3:Number(document.getElementById('madanFlowCurrent').value),
+    duration_minutes:Number(document.getElementById('madanFlowMinutes').value)
+  };
+  var bore=document.getElementById('madanFlowBore').value;
+  if(bore!=='') payload.internal_diameter_mm=Number(bore);
+  try{
+    var r=await madanApi('water-flow',payload);
+    var html='<b>Volume:</b> '+r.volume_m3+' m³ ('+r.volume_litres+' litres)<br>'+
+      '<b>Average flow:</b> '+r.average_flow_m3_h+' m³/h<br>'+
+      '<b>Average flow:</b> '+r.average_flow_l_min+' L/min';
+    if(r.calculated_velocity_m_s!==null && r.calculated_velocity_m_s!==undefined) html+='<br><b>Velocity:</b> '+r.calculated_velocity_m_s+' m/s';
+    document.getElementById('madanFlowResult').textContent=html.replace(/<br>/g,'\n').replace(/<b>|<\/b>/g,'');
+  }catch(e){document.getElementById('madanFlowResult').textContent=e.message;}
 }
 </script>
 </body>
