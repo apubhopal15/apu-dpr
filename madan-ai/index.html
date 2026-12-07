@@ -69,6 +69,22 @@ button.secondary{background:#e7edf5;color:#1b2b40}button:disabled{opacity:.55;cu
 </div>
 </section>
 
+
+<section class="panel">
+<h2>3. Water meter flow calculator</h2>
+<p class="muted">Enter two cumulative meter readings and the elapsed time between them. Use the meter's displayed unit; this calculator assumes readings are in m³.</p>
+<div class="grid">
+<div><label for="meterPrevious">Previous reading (m³)</label><input id="meterPrevious" type="number" min="0" step="any" placeholder="e.g. 125.250"></div>
+<div><label for="meterCurrent">Current reading (m³)</label><input id="meterCurrent" type="number" min="0" step="any" placeholder="e.g. 126.750"></div>
+<div><label for="meterMinutes">Elapsed time (minutes)</label><input id="meterMinutes" type="number" min="0.0001" step="any" placeholder="e.g. 10"></div>
+<div><label for="meterDiameter">Actual clear internal diameter (mm), optional</label><input id="meterDiameter" type="number" min="0" step="any" placeholder="Do not assume nominal 80 mm is actual bore"></div>
+</div>
+<button id="calculateFlow">Calculate average flow</button>
+<div id="flowResult" class="hidden">
+<h3>Calculation result</h3><div id="flowText" class="box"></div>
+<p id="flowWarning" class="warn"></p>
+</div>
+</section>
 <footer class="muted">Madan AI runs on this computer at localhost. It does not store voice recordings or transcripts and does not write to APU production systems.</footer>
 </main>
 <script>
@@ -136,6 +152,28 @@ $('#printDpr').onclick=()=>{
  const w=window.open('','_blank');if(!w)return;
  const pre=document.createElement('pre');pre.textContent=$('#dprText').textContent;
  w.document.body.append(pre);w.document.title='APU MEP DPR Draft';w.print();
+};
+
+$('#calculateFlow').onclick=async()=>{
+ const payload={
+  previous_m3:$('#meterPrevious').value,
+  current_m3:$('#meterCurrent').value,
+  duration_minutes:$('#meterMinutes').value,
+  internal_diameter_mm:$('#meterDiameter').value
+ };
+ const b=$('#calculateFlow');b.disabled=true;b.textContent='Calculating…';
+ try{
+  const r=await fetch('/api/water-flow',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not calculate flow');
+  const rows=[
+   'Volume passed: '+d.volume_m3+' m³ ('+d.volume_litres+' litres)',
+   'Average flow: '+d.average_flow_m3_h+' m³/h',
+   'Average flow: '+d.average_flow_l_min+' L/min',
+   d.calculated_velocity_m_s===null?'Pipe velocity: not calculated (actual internal diameter not entered)':'Average velocity: '+d.calculated_velocity_m_s+' m/s'
+  ];
+  $('#flowText').textContent=rows.join('\n');$('#flowWarning').textContent=d.warning;$('#flowResult').classList.remove('hidden');
+ }catch(e){$('#flowText').textContent=e.message;$('#flowWarning').textContent='Check the readings, units and elapsed time.';$('#flowResult').classList.remove('hidden');}
+ finally{b.disabled=false;b.textContent='Calculate average flow';}
 };
 </script>
 </body></html>
