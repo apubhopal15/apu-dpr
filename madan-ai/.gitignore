@@ -1,0 +1,6 @@
+# Local Google Drive OAuth secrets and generated inventory
+drive/credentials.json
+drive/token.json
+drive/drive_index.json
+credentials.json
+*.token.json
