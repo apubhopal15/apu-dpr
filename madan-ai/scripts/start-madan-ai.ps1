@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$AppDir = (Resolve-Path (Join-Path $PSScriptRoot "..\madan-ai")).Path
+$AppDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $BaseUrl = "http://127.0.0.1:8765"
 $HealthUrl = "$BaseUrl/api/health"
 try {
