@@ -134,5 +134,43 @@ class HttpApiTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 400)
 
 
+
+class WaterMeterFlowTests(unittest.TestCase):
+    def test_average_flow_from_meter_readings(self):
+        result = APP.calculate_water_meter_flow({
+            "previous_m3": 100,
+            "current_m3": 101.5,
+            "duration_minutes": 30,
+        })
+        self.assertEqual(result["volume_m3"], 1.5)
+        self.assertEqual(result["average_flow_m3_h"], 3.0)
+        self.assertEqual(result["average_flow_l_min"], 50.0)
+        self.assertIsNone(result["calculated_velocity_m_s"])
+
+    def test_velocity_uses_entered_internal_diameter(self):
+        result = APP.calculate_water_meter_flow({
+            "previous_m3": 10,
+            "current_m3": 11,
+            "duration_minutes": 10,
+            "internal_diameter_mm": 80,
+        })
+        self.assertGreater(result["calculated_velocity_m_s"], 0)
+        self.assertEqual(result["actual_internal_diameter_mm"], 80)
+
+    def test_invalid_meter_inputs_rejected(self):
+        with self.assertRaises(ValueError):
+            APP.calculate_water_meter_flow({"previous_m3": 5, "current_m3": 4, "duration_minutes": 10})
+        with self.assertRaises(ValueError):
+            APP.calculate_water_meter_flow({"previous_m3": 5, "current_m3": 6, "duration_minutes": 0})
+        with self.assertRaises(ValueError):
+            APP.calculate_water_meter_flow({"previous_m3": 5, "current_m3": 6, "duration_minutes": 10, "internal_diameter_mm": 0})
+
+    def test_nan_and_infinite_values_rejected(self):
+        with self.assertRaises(ValueError):
+            APP.calculate_water_meter_flow({"previous_m3": "NaN", "current_m3": 6, "duration_minutes": 10})
+        with self.assertRaises(ValueError):
+            APP.calculate_water_meter_flow({"previous_m3": 5, "current_m3": "Infinity", "duration_minutes": 10})
+
+
 if __name__ == "__main__":
     unittest.main()
