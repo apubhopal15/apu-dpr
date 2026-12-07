@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Madan AI — Technical Voice Intelligence</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#172033;background:#f3f5f8}
+body{margin:0;padding:28px}.wrap{max-width:900px;margin:auto}
+header,.panel{background:white;border:1px solid #dce2ea;border-radius:14px;padding:20px;margin-bottom:16px}
+h1{margin:0 0 6px;font-size:26px}p{line-height:1.5}.muted{color:#5b6575}
+textarea{width:100%;min-height:120px;box-sizing:border-box;border:1px solid #b9c3d0;border-radius:9px;padding:12px;font:16px inherit}
+button{border:0;border-radius:8px;padding:11px 16px;margin:8px 8px 0 0;background:#174ea6;color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e8edf5;color:#172033}button:disabled{opacity:.55;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.box{background:#f7f9fc;border-radius:9px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;background:#e8f0fe;border-radius:20px;padding:4px 9px;margin:3px;font-size:13px}
+.warn{background:#fff7e6;border-left:4px solid #d99a18;padding:12px;border-radius:6px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}body{padding:12px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><h1>Madan AI</h1><div class="muted">Technical Voice Intelligence · Hindi / English / Hinglish</div>
+<p>Speak or type. The original transcript is preserved separately from any suggested correction.</p></header>
+<section class="panel">
+<label for="speech"><strong>Original transcript</strong></label>
+<textarea id="speech" placeholder="Speak or type an MEP/site sentence..."></textarea>
+<div><button id="mic">Start microphone</button><button id="stop" class="secondary" disabled>Stop</button><button id="analyse">Check wording</button></div>
+<p id="micStatus" class="muted" aria-live="polite">Microphone is off. Press Start microphone when ready.</p>
+</section>
+<section class="panel">
+<div class="grid"><div><strong>Verbatim original</strong><div id="original" class="box">—</div></div>
+<div><strong>Suggested corrected text</strong><div id="corrected" class="box">—</div></div></div>
+<h3>Why this correction?</h3><ul id="reasons"><li>Nothing checked yet.</li></ul>
+<h3>Technical terms detected</h3><div id="terms" class="box">—</div>
+<p class="warn" id="warning">Engineering verification is not performed. Check approved drawings, specifications, BOQ, manufacturer data and site conditions.</p>
+</section>
+</main>
+<script>
+const input=document.querySelector('#speech'), mic=document.querySelector('#mic'), stop=document.querySelector('#stop');
+const status=document.querySelector('#micStatus');
+let recognition=null, finalText='';
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition(); recognition.continuous=true; recognition.interimResults=true; recognition.lang='hi-IN';
+ recognition.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)finalText+=t+' ';else interim+=t;}input.value=finalText+interim;};
+ recognition.onerror=e=>status.textContent='Microphone transcription error: '+e.error+'. You can type the transcript instead.';
+ recognition.onend=()=>{mic.disabled=false;stop.disabled=true;status.textContent='Microphone stopped. Review the original transcript before checking.';};
+}else{mic.disabled=true;status.textContent='This browser does not support Web Speech recognition. Use Edge/Chrome or type your text.';}
+mic.onclick=()=>{if(!recognition)return;finalText=input.value.trim()?(input.value.trim()+' '):'';recognition.start();mic.disabled=true;stop.disabled=false;status.textContent='Listening… speech service/network may be required.';};
+stop.onclick=()=>{if(recognition)recognition.stop();};
+document.querySelector('#analyse').onclick=async()=>{
+ const original=input.value;if(!original.trim()){alert('Please speak or enter text first.');return;}
+ const b=document.querySelector('#analyse');b.disabled=true;b.textContent='Checking…';
+ try{
+  const r=await fetch('/api/correct',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:original})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||'Request failed');
+  document.querySelector('#original').textContent=d.original;
+  document.querySelector('#corrected').textContent=d.corrected;
+  const ul=document.querySelector('#reasons');ul.replaceChildren();d.explanations.forEach(x=>{const li=document.createElement('li');li.textContent=x;ul.append(li);});
+  const terms=document.querySelector('#terms');terms.replaceChildren();
+  if(!d.technical_terms.length)terms.textContent='No confirmed glossary terms found.';
+  d.technical_terms.forEach(t=>{const span=document.createElement('span');span.className='tag';span.textContent=t.term+' — '+t.expansion;terms.append(span);});
+  document.querySelector('#warning').textContent=d.warning;
+ }catch(e){alert(e.message);}finally{b.disabled=false;b.textContent='Check wording';}
+};
+</script></body></html>
