@@ -42,3 +42,33 @@ Build one Personal + APU assistant experience with two isolated workspaces:
 - APU read-only queries work on test data.
 - Mobile access is authenticated and encrypted.
 - Existing APU DPR, manpower, Telegram, and WhatsApp workflows pass regression tests.
+
+## Core feature: Technical Voice Intelligence (user-approved)
+Preference confirmed: correct technical/English wording immediately and explain the correction.
+
+### Required voice workflow
+1. Capture streaming speech and show live partial transcription with low latency.
+2. Preserve the verbatim/original transcript; never silently overwrite it.
+3. Detect language and code-switching across Hindi, English, and Hinglish.
+4. Identify MEP domain terms and acronyms (HVAC, electrical, plumbing, fire-fighting, BMS, BOQ, DPR, CSS, AHU, FCU, DG, HT/LT, VAV, etc.) using a configurable project glossary.
+5. Classify detected terms as recognized technical terminology, likely typo/misrecognition, non-technical wording, or uncertain. Do not label a term technically valid solely because it sounds plausible.
+6. Produce a corrected professional version and explain each meaningful correction in simple Hindi/Hinglish, including why the original may be wrong.
+7. When asked for the original, show the exact verbatim transcript alongside corrected text. Keep original, corrected text, and explanation as separate fields.
+8. For technical correctness, distinguish language/terminology validation from engineering verification. Flag missing context and request drawings, specifications, BOQ, manufacturer data, or site evidence where needed; never claim design/site compliance from transcription alone.
+9. Require user approval before writing to DPR, manpower, BOQ, sending messages, or changing production data.
+
+### Accuracy and performance requirements
+- Streaming partial transcript target: around 1 second under suitable network/device conditions; measure actual latency.
+- Benchmark word error rate and technical-term accuracy on a user-approved MEP test set; do not advertise an untested 95–98% accuracy figure.
+- Support custom glossary entries, user corrections, and per-project terminology.
+- Show confidence/uncertainty and allow correction; optimize for accuracy, not speed alone.
+- Use a lightweight local capture/client and cloud or efficient speech service as appropriate for the 12 GB RAM PC; do not assume continuous local large-model inference.
+- Keep microphone access explicit, visible, and user-controlled; do not record in the background without consent.
+
+### Acceptance tests
+- Hindi/English/Hinglish code-switching on real MEP phrases.
+- Exact original transcript remains recoverable after correction.
+- Technical term detection distinguishes valid terms from uncertain speech-to-text guesses.
+- Corrected sentence includes a short explanation.
+- Ambiguous technical claims are flagged for evidence rather than auto-approved.
+- No DPR or production write occurs without explicit confirmation.
