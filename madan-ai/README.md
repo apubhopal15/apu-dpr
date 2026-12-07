@@ -42,7 +42,7 @@ The launcher reuses a healthy Madan AI process and will not take over an unrelat
 - `POST /api/dpr-draft` — creates a reviewable DPR draft; does not submit it.
 - `POST /api/water-flow` — computes average m³/h and L/min; optional m/s velocity calculation uses actual internal diameter.
 
-## Tests
+## OpenJarvis next phase\n\nOpenJarvis is not installed or connected yet. Review `docs/OPENJARVIS_WINDOWS_SETUP.md` and run `scripts\\check-openjarvis-readiness.ps1` before installation. Do not install a local model until the laptop is stable and its actual RAM, GPU and free disk are checked.\n\n## Tests
 
 ```powershell
 C:\MadanAI\.venv313\Scripts\python.exe -m unittest discover -s .\madan-ai\tests -v
