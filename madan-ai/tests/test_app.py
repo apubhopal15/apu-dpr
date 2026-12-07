@@ -126,6 +126,13 @@ class HttpApiTests(unittest.TestCase):
         self.assertIn("CSS", result["draft"])
         self.assertFalse(result["submitted"])
 
+    def test_water_flow_endpoint(self):
+        status, result = self.request_json("/api/water-flow", {
+            "previous_m3": 12, "current_m3": 13, "duration_minutes": 15
+        })
+        self.assertEqual(status, 200)
+        self.assertEqual(result["average_flow_m3_h"], 4.0)
+
     def test_invalid_json_payload_shape_rejected(self):
         request = Request(self.base + "/api/analyse", data=b"[]",
                           headers={"Content-Type": "application/json"}, method="POST")
