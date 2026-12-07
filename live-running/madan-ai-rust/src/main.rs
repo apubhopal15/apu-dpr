@@ -102,20 +102,27 @@ const GLOSSARY: &[GlossaryEntry] = &[
     GlossaryEntry{key:"tbt",term:"TBT",expansion:"Tool Box Talk",discipline:"Safety",note:"Recognized site safety term."},
     GlossaryEntry{key:"lpm",term:"LPM",expansion:"Litres per Minute",discipline:"PHE",note:"Flow-rate unit."},
     GlossaryEntry{key:"gpm",term:"GPM",expansion:"Gallons per Minute",discipline:"PHE",note:"Confirm gallon basis."},
+    GlossaryEntry{key:"m3/h",term:"m³/h",expansion:"Cubic metres per hour",discipline:"PHE",note:"Flow-rate unit; confirm meter display convention."},
 ];
 
 fn word_boundary_pattern(term: &str) -> String {
     format!(r"(?i)(^|[^A-Za-z0-9]){}($|[^A-Za-z0-9])", regex::escape(term))
 }
-fn term_regex(term: &str) -> &'static Regex {
-    static REGEXES: OnceLock<std::sync::Mutex<std::collections::HashMap<String, Regex>>> = OnceLock::new();
-    let cache = REGEXES.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()));
-    let mut guard = cache.lock().expect("regex cache poisoned");
-    guard.entry(term.to_owned()).or_insert_with(|| Regex::new(&word_boundary_pattern(term)).expect("static glossary regex")).clone()
-        .leak()
+// Compile glossary patterns once. This avoids recompilation on every request
+// and prevents unbounded memory growth from leaked regex objects.
+fn compiled_glossary() -> &'static Vec<(Regex, &'static GlossaryEntry)> {
+    static COMPILED: OnceLock<Vec<(Regex, &'static GlossaryEntry)>> = OnceLock::new();
+    COMPILED.get_or_init(|| {
+        GLOSSARY.iter().map(|entry| {
+            let pattern = if entry.key == "m3/h" {
+                r"(?i)(^|[^A-Za-z0-9])m\\s*3\\s*/\\s*h($|[^A-Za-z0-9])".to_owned()
+            } else {
+                word_boundary_pattern(entry.key)
+            };
+            (Regex::new(&pattern).expect("static glossary regex"), entry)
+        }).collect()
+    })
 }
-trait LeakRegex { fn leak(self) -> &'static Regex; }
-impl LeakRegex for Regex { fn leak(self) -> &'static Regex { Box::leak(Box::new(self)) } }
 
 fn safe_replacements() -> &'static [(Regex, &'static str, &'static str)] {
     static RULES: OnceLock<Vec<(Regex, &'static str, &'static str)>> = OnceLock::new();
@@ -144,13 +151,8 @@ fn analyse(req: AnalyseRequest) -> Result<AnalyseResponse, String> {
     let mut terms = Vec::new();
     let mut seen = HashSet::new();
     if workspace == "apu" {
-        for entry in GLOSSARY {
-            let found = if entry.key == "m3/h" {
-                Regex::new(r"(?i)(^|[^A-Za-z0-9])m\s*3\s*/\s*h($|[^A-Za-z0-9])").unwrap().is_match(&req.text)
-            } else {
-                term_regex(entry.key).is_match(&req.text)
-            };
-            if found && seen.insert(entry.term) {
+        for (pattern, entry) in compiled_glossary() {
+            if pattern.is_match(&req.text) && seen.insert(entry.term) {
                 terms.push(TechnicalTerm {
                     term: entry.term, expansion: entry.expansion, discipline: entry.discipline,
                     status: "recognized_term", note: entry.note,
