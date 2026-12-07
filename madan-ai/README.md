@@ -11,6 +11,7 @@ Madan AI is a Windows-first, local-only assistant for speech transcription, cons
 - Personal workspace with APU/MEP glossary hints disabled.
 - APU daily progress report draft form with name, date, area, today's work, tomorrow's plan, manpower, materials received/required and dependencies.
 - Copy and print draft; no DPR submission, database write or transcript persistence.
+- Water-meter average-flow calculator from m³ totalizer readings, with optional velocity calculation when the actual clear internal pipe diameter is supplied.
 - HTTP health/config endpoints and Windows start/stop/check scripts.
 
 ## Run on Windows PowerShell
