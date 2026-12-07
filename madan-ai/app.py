@@ -184,6 +184,62 @@ def make_dpr_draft(payload: dict) -> dict:
         "warning": "Draft only. Review all entries before copying into the official DPR. Nothing has been saved or submitted.",
     }
 
+
+def calculate_water_meter_flow(payload: dict) -> dict:
+    """Calculate average flow from cumulative meter readings; optional pipe velocity."""
+    import math
+
+    if not isinstance(payload, dict):
+        raise ValueError("Flow calculation data must be an object.")
+
+    def number(key: str, label: str, optional: bool = False):
+        value = payload.get(key)
+        if optional and (value is None or str(value).strip() == ""):
+            return None
+        try:
+            result = float(value)
+        except (TypeError, ValueError):
+            raise ValueError(f"{label} must be a valid number.")
+        if not math.isfinite(result):
+            raise ValueError(f"{label} must be a finite number.")
+        return result
+
+    previous = number("previous_m3", "Previous meter reading")
+    current = number("current_m3", "Current meter reading")
+    minutes = number("duration_minutes", "Elapsed time")
+    diameter = number("internal_diameter_mm", "Actual internal diameter", optional=True)
+
+    if previous < 0 or current < 0:
+        raise ValueError("Meter readings cannot be negative.")
+    if current < previous:
+        raise ValueError("Current meter reading cannot be less than previous reading.")
+    if minutes <= 0:
+        raise ValueError("Elapsed time must be greater than zero.")
+    if diameter is not None and diameter <= 0:
+        raise ValueError("Actual internal diameter must be greater than zero.")
+
+    volume_m3 = current - previous
+    flow_m3_h = volume_m3 * 60.0 / minutes
+    flow_l_min = volume_m3 * 1000.0 / minutes
+    velocity = None
+    if diameter is not None:
+        area_m2 = math.pi * (diameter / 1000.0) ** 2 / 4.0
+        flow_m3_s = volume_m3 / (minutes * 60.0)
+        velocity = flow_m3_s / area_m2
+
+    return {
+        "previous_reading_m3": previous,
+        "current_reading_m3": current,
+        "volume_m3": round(volume_m3, 4),
+        "volume_litres": round(volume_m3 * 1000.0, 2),
+        "duration_minutes": minutes,
+        "average_flow_m3_h": round(flow_m3_h, 3),
+        "average_flow_l_min": round(flow_l_min, 2),
+        "actual_internal_diameter_mm": diameter,
+        "calculated_velocity_m_s": round(velocity, 3) if velocity is not None else None,
+        "warning": "Average flow is calculated from the meter-reading difference and elapsed time. Velocity is calculated only when the actual clear internal diameter is entered; nominal DN/80 mm is not assumed to be the bore. This is not a design or compliance check.",
+    }
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, status: int, body: bytes, content_type: str = "application/json; charset=utf-8") -> None:
         self.send_response(status)
@@ -205,7 +261,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {
                 "workspaces": ["personal", "apu"],
                 "speech_languages": ["hi-IN", "en-IN", "en-GB"],
-                "features": ["voice_transcription", "wording_check", "mep_glossary", "dpr_draft"],
+                "features": ["voice_transcription", "wording_check", "mep_glossary", "dpr_draft", "water_meter_flow"],
                 "persistence": False,
             })
         elif path in ("/", "/index.html"):
@@ -217,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
-        if path not in ("/api/correct", "/api/analyse", "/api/dpr-draft"):
+        if path not in ("/api/correct", "/api/analyse", "/api/dpr-draft", "/api/water-flow"):
             self._json(404, {"error": "Not found"})
             return
         try:
@@ -230,6 +286,8 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("Request body must be a JSON object.")
             if path == "/api/dpr-draft":
                 self._json(200, make_dpr_draft(payload))
+            elif path == "/api/water-flow":
+                self._json(200, calculate_water_meter_flow(payload))
             else:
                 self._json(200, analyse(payload.get("text", ""), payload.get("workspace", "apu")))
         except (ValueError, json.JSONDecodeError, UnicodeDecodeError) as exc:
