@@ -37,3 +37,22 @@ class PvsaIdentityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DataQualityAlertTests(unittest.TestCase):
+    def test_unmapped_and_overrun_are_flagged(self):
+        from ai_supervisor.pvsa_matching import build_data_quality_alerts
+
+        alerts = build_data_quality_alerts([
+            {"boqNo": "12.1.4", "building": "CSS", "boqMappingStatus": "unmapped_or_ambiguous", "desc": "Cable tray", "boqQty": 0, "balance": 0},
+            {"boqNo": "9.1.1", "building": "External", "boqMappingStatus": "matched", "desc": "Pipe", "boqQty": 5200, "balance": -1400},
+        ])
+        self.assertEqual([a["type"] for a in alerts], ["boq_mapping_unresolved", "cumulative_quantity_overrun"])
+        self.assertEqual(alerts[1]["overrunQty"], 1400)
+
+    def test_no_alert_for_matched_quantity_within_boq(self):
+        from ai_supervisor.pvsa_matching import build_data_quality_alerts
+
+        self.assertEqual(build_data_quality_alerts([
+            {"boqNo": "1.1", "boqMappingStatus": "matched", "boqQty": 100, "balance": 25}
+        ]), [])
