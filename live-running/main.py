@@ -33,7 +33,7 @@ import sqlite3
 import uuid
 from openpyxl import load_workbook, Workbook
 from openpyxl.utils import get_column_letter
-from ai_supervisor.pvsa_matching import resolve_pvsa_identity
+from ai_supervisor.pvsa_matching import resolve_pvsa_identity, build_data_quality_alerts
 from email_assistant import (
     EmailAssistantError,
     EmailAuthRequired,
@@ -4415,6 +4415,47 @@ def build_pvsa_report(date_str: str) -> Dict[str, Any]:
         "matRecv": entries.get("matrecv", []) or [],
         "remarks": entries.get("remarks", []) or [],
         "manpower": _pvsa_labour_rows_for_date(date_str),
+    }
+
+
+@app.get("/api/ai-supervisor/site-snapshot")
+async def ai_supervisor_site_snapshot(date: str = Query(..., description="Report date in YYYY-MM-DD format")):
+    """Read-only daily snapshot combining DPR, manpower and PVSA/BOQ quality signals."""
+    try:
+        parsed_date = datetime.date.fromisoformat(date)
+        if parsed_date.isoformat() != date:
+            raise ValueError("non-canonical date")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Date must be YYYY-MM-DD.")
+
+    day_data = read_json(get_day_path(date), {"entries": {}, "manpower": [], "photos": []})
+    if not isinstance(day_data, dict):
+        day_data = {"entries": {}, "manpower": [], "photos": []}
+    entries = day_data.get("entries", {})
+    if not isinstance(entries, dict):
+        entries = {}
+
+    pvsa = build_pvsa_report(date)
+    pvsa_items = pvsa.get("items", []) if isinstance(pvsa, dict) else []
+    alerts = build_data_quality_alerts(pvsa_items)
+
+    return {
+        "ok": True,
+        "readOnly": True,
+        "date": date,
+        "dpr": {
+            "work": entries.get("work", []) or [],
+            "planning": entries.get("planning", []) or [],
+            "matReq": entries.get("matreq", []) or [],
+            "matRecv": entries.get("matrecv", []) or [],
+            "remarks": entries.get("remarks", []) or [],
+        },
+        "manpower": _pvsa_labour_rows_for_date(date),
+        "pvsa": pvsa,
+        "dataQuality": {
+            "alertCount": len(alerts),
+            "alerts": alerts,
+        },
     }
 
 
