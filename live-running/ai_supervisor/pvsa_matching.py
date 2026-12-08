@@ -56,3 +56,40 @@ def resolve_pvsa_identity(boq_db: Mapping[str, Mapping[str, Any]], item: Mapping
     # Preserve distinct work fronts without falsely assigning a master BOQ row.
     fallback = "|".join((boq_no, "UNMAPPED", building, desc, unit))
     return fallback, None
+
+
+def build_data_quality_alerts(pvsa_items: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Create read-only flags for unresolved BOQ mappings and quantity overruns."""
+    alerts: list[dict[str, Any]] = []
+    for item in pvsa_items:
+        if not isinstance(item, Mapping):
+            continue
+        boq_no = str(item.get("boqNo") or "").strip()
+        building = str(item.get("building") or "").strip()
+        if item.get("boqMappingStatus") != "matched":
+            alerts.append({
+                "type": "boq_mapping_unresolved",
+                "severity": "warning",
+                "boqNo": boq_no,
+                "building": building,
+                "description": str(item.get("desc") or ""),
+                "message": "BOQ identity is unmapped or ambiguous; verify the master BOQ mapping.",
+            })
+        try:
+            boq_qty = float(item.get("boqQty") or 0)
+            balance = float(item.get("balance") or 0)
+        except (TypeError, ValueError):
+            continue
+        if boq_qty > 0 and balance < 0:
+            alerts.append({
+                "type": "cumulative_quantity_overrun",
+                "severity": "warning",
+                "boqNo": boq_no,
+                "building": building,
+                "description": str(item.get("desc") or ""),
+                "boqQty": boq_qty,
+                "cumulativeAchievedQty": round(boq_qty - balance, 3),
+                "overrunQty": round(-balance, 3),
+                "message": "Cumulative achieved quantity exceeds the master BOQ quantity; verify measurement and approval.",
+            })
+    return alerts
