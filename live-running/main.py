@@ -33,6 +33,7 @@ import sqlite3
 import uuid
 from openpyxl import load_workbook, Workbook
 from openpyxl.utils import get_column_letter
+from ai_supervisor.pvsa_matching import resolve_pvsa_identity, build_data_quality_alerts
 from email_assistant import (
     EmailAssistantError,
     EmailAuthRequired,
@@ -4046,16 +4047,9 @@ def _pvsa_prev_date(date_str: str) -> str:
 
 
 def _pvsa_master_for_entry(boq_db: Dict[str, Any], item: Dict[str, Any]) -> Dict[str, Any]:
-    boq_no = _pvsa_text(item.get("boqNo")).upper()
-    building = _pvsa_text(item.get("building"))
-    if not boq_no:
-        return {}
-    if building:
-        for master in boq_db.values():
-            if _pvsa_text(master.get("srNo")).upper() == boq_no and _pvsa_text(master.get("building")) == building:
-                return master
-    key = resolve_boq_key(boq_db, boq_no)
-    return boq_db.get(key, {}) if key else {}
+    """Resolve only a unique or explicitly keyed master BOQ row; never pick first duplicate."""
+    _, master_key = resolve_pvsa_identity(boq_db, item)
+    return boq_db.get(master_key, {}) if master_key else {}
 
 
 def _pvsa_find_master_by_boq(boq_db: Dict[str, Any], boq_no: str) -> Dict[str, Any]:
@@ -4078,9 +4072,11 @@ def _pvsa_row_seed(boq_no: str, source: Dict[str, Any], master: Dict[str, Any]) 
 
 
 def _pvsa_cumulative_work_until(date_str: str) -> Dict[str, float]:
+    """Aggregate historic work by resolved master row, not BOQ number alone."""
     totals: Dict[str, float] = {}
     if not os.path.exists(DAYS_DIR):
         return totals
+    boq_db = read_json(BOQ_FILE, {})
     for fname in os.listdir(DAYS_DIR):
         if not fname.endswith(".json"):
             continue
@@ -4088,11 +4084,14 @@ def _pvsa_cumulative_work_until(date_str: str) -> Dict[str, float]:
         if day_key > date_str:
             continue
         day = read_json(os.path.join(DAYS_DIR, fname), {"entries": {}})
-        for item in day.get("entries", {}).get("work", []):
-            boq_no = _pvsa_text(item.get("boqNo")).upper()
-            if not boq_no:
+        work_rows = day.get("entries", {}).get("work", []) or []
+        for item in work_rows:
+            if not isinstance(item, dict):
                 continue
-            totals[boq_no] = totals.get(boq_no, 0.0) + _pvsa_qty(item, "qty", "achievedQty")
+            identity, _ = resolve_pvsa_identity(boq_db, item)
+            if not identity:
+                continue
+            totals[identity] = totals.get(identity, 0.0) + _pvsa_qty(item, "qty", "achievedQty")
     return totals
 
 def _pvsa_planning_for_date(date_str: str) -> List[Dict[str, Any]]:
@@ -4175,12 +4174,14 @@ def _carry_forward_planning_to_work(date_str: str) -> Dict[str, Any]:
             continue
 
         master: Dict[str, Any] = {}
+        master_key = None
         if boq_no:
-            master_key = resolve_boq_key(boq_db, boq_no)
+            _, master_key = resolve_pvsa_identity(boq_db, item)
             master = boq_db.get(master_key, {}) if master_key else {}
 
         work_rows.append({
             "boqNo": _pvsa_text(master.get("srNo") or boq_no).upper(),
+            "boqKey": master_key or _pvsa_text(item.get("boqKey")),
             "desc": desc or _pvsa_text(master.get("desc")),
             "unit": _pvsa_text(item.get("unit") or master.get("unit")),
             "plannedQty": planned_qty,
@@ -4328,13 +4329,18 @@ def build_pvsa_report(date_str: str) -> Dict[str, Any]:
     rows: Dict[str, Dict[str, Any]] = {}
 
     def ensure_row(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        boq_no = _pvsa_text(item.get("boqNo")).upper()
-        if not boq_no:
+        if not isinstance(item, dict):
             return None
-        master = _pvsa_master_for_entry(boq_db, item)
-        if boq_no not in rows:
-            rows[boq_no] = _pvsa_row_seed(boq_no, item, master)
-        row = rows[boq_no]
+        identity, master_key = resolve_pvsa_identity(boq_db, item)
+        boq_no = _pvsa_text(item.get("boqNo")).upper()
+        if not identity or not boq_no:
+            return None
+        master = boq_db.get(master_key, {}) if master_key else {}
+        if identity not in rows:
+            rows[identity] = _pvsa_row_seed(boq_no, item, master)
+            rows[identity]["boqKey"] = master_key or ""
+            rows[identity]["_identity"] = identity
+        row = rows[identity]
         if not row.get("desc"):
             row["desc"] = _pvsa_text(item.get("desc") or item.get("text") or master.get("desc"))
         if not row.get("unit"):
@@ -4371,19 +4377,20 @@ def build_pvsa_report(date_str: str) -> Dict[str, Any]:
                 row["desc"] = desc
 
     items: List[Dict[str, Any]] = []
-    for idx, boq_no in enumerate(sorted(rows.keys()), start=1):
-        row = rows[boq_no]
+    for idx, identity in enumerate(sorted(rows.keys()), start=1):
+        row = rows[identity]
         if row["workPlannedQty"] > 0:
             row["plannedQty"] = row["workPlannedQty"]
-        master = _pvsa_find_master_by_boq(boq_db, boq_no)
+        master = boq_db.get(row.get("boqKey"), {}) if row.get("boqKey") else {}
         boq_qty = row["boqQty"] or _pvsa_float(master.get("qty"))
-        done_until_date = cumulative.get(boq_no, row["achievedQty"])
+        done_until_date = cumulative.get(identity, row["achievedQty"])
         balance = boq_qty - done_until_date if boq_qty else 0.0
         planned = row["plannedQty"]
         achieved = row["achievedQty"]
         items.append({
             "si": idx,
-            "boqNo": boq_no,
+            "boqNo": row["boqNo"],
+            "boqKey": row.get("boqKey", ""),
             "desc": row["desc"] or _pvsa_text(master.get("desc")),
             "unit": row["unit"] or _pvsa_text(master.get("unit")),
             "boqQty": round(boq_qty, 3),
@@ -4393,6 +4400,7 @@ def build_pvsa_report(date_str: str) -> Dict[str, Any]:
             "achievedPct": round((achieved / planned) * 100) if planned > 0 else (100 if achieved > 0 else 0),
             "locationDetail": "; ".join(row["locationParts"]),
             "building": row.get("building", ""),
+            "boqMappingStatus": "matched" if row.get("boqKey") else "unmapped_or_ambiguous",
         })
 
     return {
@@ -4407,6 +4415,47 @@ def build_pvsa_report(date_str: str) -> Dict[str, Any]:
         "matRecv": entries.get("matrecv", []) or [],
         "remarks": entries.get("remarks", []) or [],
         "manpower": _pvsa_labour_rows_for_date(date_str),
+    }
+
+
+@app.get("/api/ai-supervisor/site-snapshot")
+async def ai_supervisor_site_snapshot(date: str = Query(..., description="Report date in YYYY-MM-DD format")):
+    """Read-only daily snapshot combining DPR, manpower and PVSA/BOQ quality signals."""
+    try:
+        parsed_date = datetime.date.fromisoformat(date)
+        if parsed_date.isoformat() != date:
+            raise ValueError("non-canonical date")
+    except Exception:
+        raise HTTPException(status_code=400, detail="Date must be YYYY-MM-DD.")
+
+    day_data = read_json(get_day_path(date), {"entries": {}, "manpower": [], "photos": []})
+    if not isinstance(day_data, dict):
+        day_data = {"entries": {}, "manpower": [], "photos": []}
+    entries = day_data.get("entries", {})
+    if not isinstance(entries, dict):
+        entries = {}
+
+    pvsa = build_pvsa_report(date)
+    pvsa_items = pvsa.get("items", []) if isinstance(pvsa, dict) else []
+    alerts = build_data_quality_alerts(pvsa_items)
+
+    return {
+        "ok": True,
+        "readOnly": True,
+        "date": date,
+        "dpr": {
+            "work": entries.get("work", []) or [],
+            "planning": entries.get("planning", []) or [],
+            "matReq": entries.get("matreq", []) or [],
+            "matRecv": entries.get("matrecv", []) or [],
+            "remarks": entries.get("remarks", []) or [],
+        },
+        "manpower": _pvsa_labour_rows_for_date(date),
+        "pvsa": pvsa,
+        "dataQuality": {
+            "alertCount": len(alerts),
+            "alerts": alerts,
+        },
     }
 
 

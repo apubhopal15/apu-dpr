@@ -1,0 +1,37 @@
+name: APU AI Supervisor CI
+
+on:
+  pull_request:
+    paths:
+      - "live-running/ai_supervisor/**"
+      - "live-running/worktracker_router.py"
+      - "live-running/main.py"
+      - "docs/AI_MASTER_SUPERVISOR_IMPLEMENTATION_PLAN.md"
+      - ".github/workflows/apu-ai-supervisor-ci.yml"
+  push:
+    branches:
+      - "feature/apu-ai-master-supervisor"
+    paths:
+      - "live-running/ai_supervisor/**"
+      - "live-running/worktracker_router.py"
+      - "live-running/main.py"
+      - "docs/AI_MASTER_SUPERVISOR_IMPLEMENTATION_PLAN.md"
+      - ".github/workflows/apu-ai-supervisor-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile integrated router and supervisor modules
+        working-directory: live-running
+        run: python -m py_compile main.py worktracker_router.py ai_supervisor/health_monitor.py ai_supervisor/pvsa_matching.py
+      - name: Run supervisor unit tests
+        working-directory: live-running
+        run: python -m unittest discover -s ai_supervisor/tests -v

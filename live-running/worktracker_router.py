@@ -9,6 +9,7 @@ from typing import Optional, List, Any, Dict
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
+from ai_supervisor.health_monitor import collect_health
 
 router = APIRouter(prefix="/worktracker", tags=["WorkTracker"])
 
@@ -166,6 +167,12 @@ def tomorrow_str():
 
 # ── Init DB on import ─────────────────────────────────────────────────────────
 init_db()
+
+# ── AI Supervisor: read-only live health endpoint ──────────────────────────────
+@router.get("/api/ai-supervisor/health", tags=["AI Supervisor"])
+async def wt_ai_supervisor_health():
+    """Return a read-only snapshot; this endpoint never restarts or changes services."""
+    return collect_health(base_dir=BASE_DIR)
 
 # ── HTML Pages ────────────────────────────────────────────────────────────────
 TEMPLATES_DIR = os.path.join(BASE_DIR, "worktracker_templates")
