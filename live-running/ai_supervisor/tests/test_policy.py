@@ -1,7 +1,13 @@
+import pathlib
+import sys
 import unittest
 
-from live_running.ai_supervisor.models import ActionRequest, ActionType
-from live_running.ai_supervisor.policy import evaluate_action
+# The application directory uses a hyphen in its repository path.
+APP_ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(APP_ROOT))
+
+from ai_supervisor.models import ActionRequest, ActionType
+from ai_supervisor.policy import evaluate_action
 
 
 def request(action_type):
@@ -20,7 +26,7 @@ class ApprovalPolicyTests(unittest.TestCase):
         self.assertFalse(result.requires_approval)
         self.assertFalse(result.requires_backup)
 
-    def test_draft_preparation_is_allowed_without_submission(self):
+    def test_draft_preparation_is_allowed_without_approval(self):
         result = evaluate_action(request(ActionType.PREPARE_DRAFT))
         self.assertTrue(result.allowed)
         self.assertFalse(result.requires_approval)
@@ -32,7 +38,6 @@ class ApprovalPolicyTests(unittest.TestCase):
         self.assertTrue(result.requires_backup)
 
     def test_deployment_is_blocked_without_explicit_approval(self):
-        result = evaluate_action(request(ActionType.DEPLOYMENT))
         result = evaluate_action(request(ActionType.DEPLOYMENT))
         self.assertFalse(result.allowed)
         self.assertTrue(result.requires_backup)
