@@ -5,6 +5,7 @@ on:
     paths:
       - "live-running/ai_supervisor/**"
       - "live-running/worktracker_router.py"
+      - "live-running/main.py"
       - "docs/AI_MASTER_SUPERVISOR_IMPLEMENTATION_PLAN.md"
       - ".github/workflows/apu-ai-supervisor-ci.yml"
   push:
@@ -28,7 +29,7 @@ jobs:
           python-version: "3.11"
       - name: Compile integrated router and supervisor modules
         working-directory: live-running
-        run: python -m py_compile worktracker_router.py ai_supervisor/health_monitor.py
+        run: python -m py_compile main.py worktracker_router.py ai_supervisor/health_monitor.py ai_supervisor/pvsa_matching.py
       - name: Run supervisor unit tests
         working-directory: live-running
         run: python -m unittest discover -s ai_supervisor/tests -v
