@@ -98,3 +98,11 @@ It does **not** yet implement the modules listed above, connect to any project d
 ## 9. Review and deployment boundary
 
 This branch is separate from `main`. It must be reviewed and tested before any pull request is considered for merge. No merge or production deployment is authorized by creating this branch.
+
+
+## Read-only DPR / manpower / PVSA snapshot
+
+The feature branch exposes `GET /api/ai-supervisor/site-snapshot?date=YYYY-MM-DD`.
+It combines the selected date's saved DPR work, planning, material received/required and remarks with the existing manpower fallback and PVSA report. It also flags unresolved/ambiguous BOQ mappings and cumulative achieved quantities above the mapped master BOQ quantity.
+
+The endpoint and alert builder are read-only: they do not save records, carry planning forward, send messages, upload files, or change BOQ mappings. An alert is a verification prompt, not an automatic correction or engineering approval. Missing source records remain empty rather than being inferred.
