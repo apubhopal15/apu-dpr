@@ -13,6 +13,8 @@ on:
       - "feature/apu-ai-master-supervisor"
     paths:
       - "live-running/ai_supervisor/**"
+      - "live-running/worktracker_router.py"
+      - "live-running/main.py"
       - "docs/AI_MASTER_SUPERVISOR_IMPLEMENTATION_PLAN.md"
       - ".github/workflows/apu-ai-supervisor-ci.yml"
 
