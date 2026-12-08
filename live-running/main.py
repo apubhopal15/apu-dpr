@@ -4174,12 +4174,14 @@ def _carry_forward_planning_to_work(date_str: str) -> Dict[str, Any]:
             continue
 
         master: Dict[str, Any] = {}
+        master_key = None
         if boq_no:
-            master_key = resolve_boq_key(boq_db, boq_no)
+            _, master_key = resolve_pvsa_identity(boq_db, item)
             master = boq_db.get(master_key, {}) if master_key else {}
 
         work_rows.append({
             "boqNo": _pvsa_text(master.get("srNo") or boq_no).upper(),
+            "boqKey": master_key or _pvsa_text(item.get("boqKey")),
             "desc": desc or _pvsa_text(master.get("desc")),
             "unit": _pvsa_text(item.get("unit") or master.get("unit")),
             "plannedQty": planned_qty,
