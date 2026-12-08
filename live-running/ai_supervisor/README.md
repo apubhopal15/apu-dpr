@@ -6,7 +6,7 @@ This directory is a **design-stage scaffold**, not a live agent and not connecte
 - Defines a permission gate for read-only monitoring, draft preparation, code/configuration changes, deployment, and external submissions.
 - Defines typed action and audit-event records.
 - Includes unit tests for the permission gate and read-only health probes.
-- Includes a standalone health monitor for the existing app health endpoint, PM2 process list, host memory/disk, and optional backup-marker freshness.
+- Exposes a read-only health snapshot through `GET /worktracker/api/ai-supervisor/health` (via the existing WorkTracker router) for the app health endpoint, PM2 process list, host memory/disk, and optional backup-marker freshness.
 
 ## Non-negotiable operating rules
 1. Read-only monitoring and analysis may run automatically.
@@ -18,7 +18,7 @@ This directory is a **design-stage scaffold**, not a live agent and not connecte
 7. Keep an audit trail for proposed, approved, rejected, applied, verified, and rolled-back actions.
 
 ## Not implemented yet
-No scheduler, database, credentials, LLM, FastAPI route integration, Google Drive integration, server connection, backup executor, deployment executor, or autonomous repair is included. The health monitor is a callable library module only; it is not running on the production server. The scaffold must not be described as active production functionality.
+No scheduler, database-backed audit log, credentials, LLM, Google Drive integration, server connection, backup executor, deployment executor, or autonomous repair is included. The health endpoint is integrated on this feature branch only; it is not deployed or running on the production server. The scaffold must not be described as active production functionality.
 
 ## Run tests
 From the repository root:
